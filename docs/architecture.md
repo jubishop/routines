@@ -14,13 +14,17 @@ decisions on 2026-12-29, except those marked as the agent's.
 - **Like Pantry Dates:** the owner asked for the app to work much as it does. So
   it uses SwiftUI and Swift 6 for iOS 27, [GRDB](https://github.com/groue/GRDB.swift)
   over SQLite with migrations, and a Swift package for everything but the views.
-- **No server, account, or sync:** only the owner uses it, on one iPhone, whose
-  iCloud backup already covers the app's data. Adding sync later would mean
-  reworking how data is stored.
-- **TestFlight only:** it never goes to the App Store, so `appStore` is `false`.
+- **No server, account, or sync:** each person's data stays on their iPhone, whose
+  iCloud backup can cover it, so the owner has no server to pay for as
+  [more people use it](product-brief.md#who-it-is-for). Adding sync later would
+  mean reworking how data is stored.
+- **App Store:** it is to be public there, after TestFlight, so `appStore` is
+  `true`. TestFlight versions stay below 1.0, such as 0.1.0, so that the first
+  public one can be 1.0 (agent).
 - **Sentry (agent):** crashes and errors go to Sentry through the `ios-app`
   bundle's AppTelemetry, as in Pantry Dates, never with the names or notes of
-  routines or tasks. Crash text is dropped for the same reason.
+  routines or tasks. Crash text is dropped for the same reason. Reports carry no
+  ID for the person, install, or device, and a switch in the app turns them off.
 
 ## Routines and runs
 

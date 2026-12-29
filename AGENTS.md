@@ -31,10 +31,11 @@ take precedence over this block and the foundation pages wherever they differ.
 
 ## Project
 
-Routines is a native iPhone app for one person, who runs repeatable routines and
-checks off their tasks, with all data on the phone and no server. It has no
-application yet. Read the [product brief](docs/product-brief.md) before product
-work and the [architecture](docs/architecture.md) before technical work.
+Routines is a native iPhone app, to be public on the App Store, for running
+repeatable routines and checking off their tasks, with all data on the phone and
+no server. It has no application yet. Read the
+[product brief](docs/product-brief.md) before product work and the
+[architecture](docs/architecture.md) before technical work.
 
 - **Model:** follow [Pantry Dates](https://github.com/jubishop/pantrydates), its
   sibling app, for whatever these pages leave open, such as structure, checks,

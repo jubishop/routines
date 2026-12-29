@@ -3,8 +3,8 @@
 A native iPhone app for things you do again and again, such as packing for a
 trip or cleaning a hot tub. You define a routine once, run it, and check off
 each task as you go, so you can see what is done and what is left. When you
-want to do it again, you clear it and start over. Everything stays on the
-phone. It is to ship only through TestFlight.
+want to do it again, you clear it and start over. Your routines stay on your
+phone, with no account or server. It is to be public on the App Store.
 
 There is no application yet.
 [jubishop/routines#1](https://github.com/jubishop/routines/issues/1) tracks the

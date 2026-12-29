@@ -4,14 +4,25 @@ status: current
 
 # Product brief
 
-Routines helps one person get through something they do again and again without
-forgetting a step. They define a routine once, run it, and check off each task,
-and the app shows what is done and what is left. The two examples to design for
-are packing for a trip, which is mostly groups, and cleaning a hot tub, which is
-mostly single steps.
+Routines helps people get through something they do again and again without
+forgetting a step. A person defines a routine once, runs it, and checks off each
+task, and the app shows what is done and what is left. The two examples to
+design for are packing for a trip, which is mostly groups, and cleaning a hot
+tub, which is mostly single steps.
 
 The owner made the decisions below on 2026-12-29, except those marked as the
 agent's, which fill in details the owner didn't discuss.
+
+## Who it is for
+
+Anyone: the app is to be public on the App Store, as Pantry Dates is. The owner
+first planned it for their own use, through TestFlight only, and changed that the
+same day. What keeps the owner from making an app public is paying for a server
+as hundreds or thousands of people use it, and this one needs none, since each
+person's data stays on their own phone.
+
+So it also gets what Pantry Dates needed to be public: a privacy policy, a switch
+that turns off problem reports, and a way to send feedback (agent).
 
 ## Routines
 
@@ -67,5 +78,6 @@ The owner turned these down for now, to be reconsidered after real use:
 - Timers on tasks.
 - Lock Screen progress through a Live Activity.
 - Reminders to run a routine again.
-- Sharing, accounts, and syncing to other devices. Only the owner uses the app,
-  and the iPhone's own iCloud backup covers its data.
+- Sharing, accounts, and syncing to other devices. The app stays without a server
+  that the owner would pay for, and the iPhone's own iCloud backup can cover its
+  data.

@@ -546,7 +546,7 @@
       ],
       "tagPrefix": "v",
       "testflightGroup": "Routines team",
-      "appStore": false,
+      "appStore": true,
       "buildSecrets": "",
       "versionTrailers": {},
       "sentryProjects": []

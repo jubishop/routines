@@ -46,10 +46,11 @@ following the
 ## Deployment
 
 Nothing deploys yet, and there is no server to deploy. The app is to ship to
-TestFlight with the [`ios-app` bundle](ios-app/README.md#releases)'s release
-commands. When the project first deploys, describe how it deploys,
-how nonfunctional changes skip deployment, and the manual override, following
-the [deployment policy](foundation/engineering-policy.md#deployment-decisions).
+TestFlight and then the App Store with the
+[`ios-app` bundle](ios-app/README.md#releases)'s release commands. When the
+project first deploys, describe how it deploys, how nonfunctional changes skip
+deployment, and the manual override, following the
+[deployment policy](foundation/engineering-policy.md#deployment-decisions).
 
 ## Project Starter
 
