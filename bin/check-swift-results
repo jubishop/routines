@@ -1,0 +1,476 @@
+#!/usr/bin/env python3
+"""Require a clean build and complete test results from an Xcode result bundle and its build log.
+
+xcodebuild's exit status hides warnings, skipped tests, and runtime diagnostics, so this fails on any of them: a
+build error, warning, or analyzer warning the result bundle counts; a warning line in the build log; and, unless
+--build-only, a test run that didn't pass, passed no test, or skipped one, a runtime warning the result bundle
+records, or a runtime diagnostic, such as the Main Thread Checker's, in the tests' exported output, which must be there
+to scan. It keeps what it read beside the bundle, in a folder named like it with the suffix .validation.
+
+With --outside FILE, a run whose every problem is a failure from outside its tests exits with status 3 instead, once
+FILE holds each such failure's text, as JSON, by the name that xcodebuild's -only-testing takes: under "tests", a test
+whose runner something stopped, a UI test that VoiceOver didn't answer or failed to double tap in, a UI test whose app
+answered a query past XCTest's 30-second limit and was at work on it all along, as its log shows, one whose
+accessibility audit ran out of time in a check that doesn't hang, as its failure or the runner's log shows, or one whose
+app ran before the Simulator said so, past XCTest's 60-second limit, as the runner's log shows, and under "bundles", a
+test bundle whose runner a Simulator didn't install or launch, so that not all of its tests ran. Any other UI test whose
+app left a query unanswered or got no process ID, or whose audit ran out of time, is a problem, printed last, with the
+end of the app's log for a query. With --ran NAME, the run also fails unless that test, or a test of that bundle,
+passed, failed as expected, or is one of those failures, and a run whose tests all failed as expected needs no pass.
+"""
+
+import argparse
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+from urllib.parse import unquote, urlsplit
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _ios_app as app  # noqa: E402
+
+RUNTIME_DIAGNOSTIC = re.compile(
+    r"Unbalanced calls to begin/end appearance transitions|"
+    r"Main Thread Checker:|Thread Sanitizer:|Thread Performance Checker:|"
+    r"Publishing changes from|Modifying state during view update|"
+    r"Accessing State(?:Object)?'s (?:object|value) (?:without|outside of) being installed|"
+    r"Accessing Environment<.*outside of being installed|"
+    r"Potential Structural Swift Concurrency Issue|BUG IN CLIENT OF LIBDISPATCH")
+# The results of a test that did what it should. A run of only tests that failed as expected has the second one too.
+SUCCEEDED = ("Passed", "Expected Failure")
+# xcresulttool's whole failure text for a test whose runner ended from SIGTERM or SIGKILL. A test's own crash ends with
+# another signal, such as SIGABRT. Something outside sent these: when Device Hub, Xcode's Simulator app, quits, it shuts
+# down every booted Simulator, and launchd stops each one's processes with SIGTERM (jubishop/screenr#714).
+STOPPED = re.compile(r"Test crashed with signal (?:term|kill)\.")
+# How the failure text begins for a test bundle whose test host app or UI test runner a Simulator didn't install or
+# launch, as one that has only just booted may not (jubishop/screenr#769).
+UNLAUNCHED = re.compile(r"Failed to install or launch the test runner\b")
+# The whole failure text of a UI test that got no answer from VoiceOver. It gets none for minutes after a Simulator
+# boots, since VoiceOver waits on daemons that macOS runs far behind everything else (jubishop/project-starter#289).
+VOICEOVER_UNREADY = re.compile(r'failed: caught error: "Error Domain=AXVoiceOverAutomationErrorDomain Code=3 '
+                               r'"Failed to send \w+ command".*', re.DOTALL)
+# The whole failure text of a UI test whose double taps VoiceOver lost or sent twice, which begins as the adopter page
+# says. It does so for minutes on end while it runs late, and XCTest reports neither.
+VOICEOVER_FAILED_TAP = re.compile(r"(?:failed - )?VoiceOver failed to double tap: .+", re.DOTALL)
+# What the failure text says of a UI test whose app left a query unanswered past XCTest's limit, whatever the test asked
+# for, such as 'Failed to tap "Add" Button: ' before it. A deadlocked app leaves either.
+UNANSWERED = re.compile(r"Timed out while evaluating UI query|"
+                        r"[Uu]nable to perform work on main run loop, process main thread busy")
+# The whole text of the only ones that an app slowed by a starved Mac leaves too (jubishop/screenr#981).
+LATE = re.compile(r"Failed to .+: Timed out while evaluating UI query\.")
+QUERY_SECONDS = 30
+# An app silent for longer amid a query may have hung, even if it answered in the end. In the run of
+# jubishop/screenr#981, whose app answered 8,826 queries, the longest silence was 12 seconds.
+SILENT_SECONDS = 15
+# What the failure text says of an accessibility audit that ran out of time, by the audit's own limit of 15 seconds or by
+# XCTest's of 65, which a starved Mac can reach without the first.
+AUDIT_TIMEOUT = re.compile(r"Audit failed to complete in time|Timed out while running accessibility audit\b")
+# How an app's audit helper names the check that failed, as Screenr's does, and one that failed a first attempt, and
+# whether that check ran out of time.
+AUDIT_CHECK = re.compile(rf"failed in its ([^:]+) check: ({AUDIT_TIMEOUT.pattern})?")
+# The checks that only a slow Mac keeps from finishing. The contrast check never finishes at some layouts, whatever the
+# load, so a rerun could hide it (jubishop/screenr#630).
+FINISHING_CHECKS = ("clipped-text", "Dynamic Type", "hit-region")
+# What a UI test runner's session log says of each audit: that it began, that XCTest gave up on it, and its answer with
+# any error, which still comes when the audit finishes after that. The audit's own limit is such an error, and nothing
+# says whether that audit ever finished.
+AUDIT_EVENT = re.compile(r"(Creating future for ')running accessibility audit|"
+                         r"(reporting timed out failure with )running accessibility audit|"
+                         r"Got accessibility audit response .*, error: (.*)")
+# The whole failure text of a UI test whose app had launched, but XCTest knew no process ID for it 60 seconds later, since
+# the Simulator hadn't said that it runs (jubishop/project-starter#301). An app that never ran may leave it too.
+UNREPORTED = re.compile(r"Application '([\w.-]+)' does not have a process ID")
+# What a UI test runner's session log says of that: that Xcode launches an app, and launched it as a process, that
+# XCTest gave up on the wait, and that the Simulator says that process runs, which still comes after that.
+LAUNCH_EVENT = re.compile(r"Launch(?:ing|ed) app with identifier: ([\w.-]+)(?: \(pid = (\d+)\))?|"
+                          r"reporting timed out failure with Expect value of 'isProcessIDValid' of ([\w.-]+) \(|"
+                          r"\] ([\w.-]+) \(pid:(\d+)\) application state .* -> Running Foreground\b")
+# A test runner's own output. The exported diagnostics keep each app's log beside it, with -<bundle ID> in its name.
+RUNNER_OUTPUT = "StandardOutputAndStandardError.txt"
+# How each step of a test begins there, with its seconds into the test. Between a step that fails and its failure,
+# XCTest can print these others, for what it gathers about the app.
+STEP = re.compile(r"^ +t = +(\d+\.\d+)s"
+                  r"(?! +(?:Collecting debug information|Requesting snapshot of accessibility|Find:) )", re.MULTILINE)
+# How such a step ends when XCTest asks for the query of the step before again, and how many times it has.
+RETRY = re.compile(r".*\(retry (\d+)\)\n")
+TEST_START = re.compile(r"Start Test at (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+)")
+# A step's time is rounded, so its query can seem to begin just before it.
+STEP_SECONDS = 0.1
+# What an app, or XCTest within it, logged: the time, process, thread, category, and message. The export sometimes drops
+# a few bytes, so this can begin amid another line.
+LOGGED = re.compile(
+    r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+)[+-]\d{4} [^\[\n]+\[(\d+):(\d+)\] (?:\[([^\]\n]*)\] )?(.*)")
+# The category of XCTest's own lines. The app's and most of the system's have others, or none, as NSLog's do.
+XCTEST = "Default"
+LAST_LINES = 20
+# The build error for one launch that failed. Beside a stopped test it is no failure of its own: once a clone had been
+# shut down, xcodebuild restarted the test runner on it, and an app that failed to launch there once then ran.
+LAUNCH_ERROR = re.compile(r"Simulator device failed to launch [\w.-]+\.")
+# The build warning of a run that collects code coverage, as a test plan does unless it says not to, when no test runner
+# ended by itself, as when none launched, so none wrote its coverage.
+NO_COVERAGE = re.compile(r"Failed to merge raw profiles in directory .+: No profile data files were written to .+")
+
+
+def test_name(url):
+    """Return the -only-testing name of a test or bundle from its URL, such as
+    test://com.apple.xcode/App/AppUITests/ListTests/testList, whose path begins with the project."""
+    return "/".join(unquote(part) for part in urlsplit(url).path.split("/")[2:])
+
+
+def outside_failures(summary):
+    """Return the texts of the failures that came from outside the tests, by name, under tests and bundles, or None
+    unless that is what every failed test is. Whether a late answer, a slow audit, or an unreported launch did is for
+    test_problems to say.
+
+    An unlaunched bundle counts as one failed test without a URL on each Simulator that didn't launch it."""
+    tests, bundles, unlaunched = {}, {}, 0
+    for failure in summary.get("testFailures") or []:
+        url, text = failure.get("testIdentifierURL"), failure.get("failureText") or ""
+        if url and (STOPPED.fullmatch(text) or VOICEOVER_UNREADY.fullmatch(text) or VOICEOVER_FAILED_TAP.fullmatch(text)
+                    or LATE.fullmatch(text) or AUDIT_TIMEOUT.search(text) or UNREPORTED.fullmatch(text)):
+            tests[test_name(url)] = text
+        elif not url and failure.get("targetName") and UNLAUNCHED.match(text):
+            bundles.setdefault(failure["targetName"], []).append(text)
+            unlaunched += 1
+        else:
+            return None
+    if not tests and not bundles or summary.get("failedTests") != len(tests) + unlaunched:
+        return None
+    # Such a test runs again with its whole bundle.
+    return {"tests": {name: text for name, text in tests.items() if name.partition("/")[0] not in bundles},
+            "bundles": bundles, "failedTests": len(tests) + unlaunched}
+
+
+def launch_errors(build, bundles):
+    """Report whether the result bundle's build errors are only those that failures from outside the tests leave: a
+    launch that failed, and an unlaunched test bundle's failure, or an error under it, which the failure quotes."""
+    errors = [error.get("message") or "" for error in build.get("errors") or []]
+    texts = [text for found in bundles.values() for text in found]
+    return build.get("errorCount") == len(errors) and all(
+        LAUNCH_ERROR.fullmatch(error) or error and any(error in text or text in error for text in texts)
+        for error in errors)
+
+
+def only_missing_coverage(build):
+    """Report whether the result bundle's build warnings are only the one for a run that wrote no coverage."""
+    warnings = [warning.get("message") or "" for warning in build.get("warnings") or []]
+    return build.get("warningCount") == len(warnings) and all(NO_COVERAGE.fullmatch(text) for text in warnings)
+
+
+def build_problems(build, log, outside=None):
+    counts = {key: build.get(key, "missing") for key in ("errorCount", "warningCount", "analyzerWarningCount")}
+    # No other failure of a test ends its runner, so none explains either.
+    ended = outside and (outside["bundles"] or any(STOPPED.fullmatch(text) for text in outside["tests"].values()))
+    if ended and launch_errors(build, outside["bundles"]):
+        counts["errorCount"] = 0
+    if ended and only_missing_coverage(build):
+        counts["warningCount"] = 0
+    problems = [f"the result bundle counts {key} {count}" for key, count in counts.items() if count != 0]
+    if not log.strip():
+        problems.append("the build log is missing or empty")
+    problems += [f"build log: {line}" for line in app.warning_lines(log)]
+    return problems
+
+
+def unfinished_queries(log, lines, start, end):
+    """Return when an app began each query, between these times, that it didn't answer within XCTest's limit, given the
+    lines it logged, with since when it had been at work on queries, never silent for long, and what went wrong, or None
+    if it was at work on this one until it answered."""
+    main = {line[2]: line[3] for line in lines if line[5].startswith("XCTPerformOnMainRunLoop[MT]")}
+    found, evaluating, working, latest = [], {}, {}, {}
+    ends = [*(line.start() for line in lines[1:]), len(log)]
+    for line, line_end in zip(lines, ends):
+        at, (process, thread, category, message) = datetime.fromisoformat(line[1]), line.group(2, 3, 4, 5)
+        if category != XCTEST:
+            # An app can keep its main thread from the query while it logs work of its own.
+            continue
+        begins = message.startswith("Evaluating query:")
+        if begins or thread == main.get(process) or (process, thread) in evaluating:
+            if process not in latest or (at - latest[process]).total_seconds() > SILENT_SECONDS:
+                working[process] = at
+            latest[process] = at
+        for (owner, evaluator), query in evaluating.items():
+            # The main thread reads the app's elements for the thread that evaluates the query. Others tell nothing.
+            if owner == process and thread in (evaluator, main.get(process)):
+                query["silence"] = max(query["silence"], (at - query["last"]).total_seconds())
+                query["last"] = at
+        if begins and start <= at <= end:
+            if (process, thread) in evaluating:
+                unanswered = evaluating[process, thread]
+                found.append((unanswered["start"], unanswered["since"], "never answered a query"))
+            evaluating[process, thread] = {"start": at, "since": working[process], "last": at, "silence": 0}
+        elif message.startswith("Replying to query") and (process, thread) in evaluating:
+            query = evaluating.pop((process, thread))
+            if (at - query["start"]).total_seconds() <= QUERY_SECONDS:
+                continue
+            # The reply can take several lines, and ends with its error.
+            if "(error: (null))" not in log[line.start():line_end]:
+                problem = "answered a query with an error"
+            elif query["silence"] > SILENT_SECONDS:
+                problem = f"did nothing on a query for {query['silence']:.0f} seconds before it answered"
+            else:
+                problem = None
+            found.append((query["start"], query["since"], problem))
+    return found + [(query["start"], query["since"], "never answered a query") for query in evaluating.values()]
+
+
+def test_case(name):
+    """Return the pattern of how a runner's output names a test, before it says that it started or how it ended."""
+    return r"^Test Case '-\[(?:\w+\.)?" + re.escape(name.partition("/")[2].replace("/", " ")) + r"\]' "
+
+
+def query_problem(name, texts, outputs):
+    """Return the problem of a UI test with these failure texts, which its app left by not answering a query within
+    XCTest's limit, with the end of the app's log during the test, or None when that log shows the app at work on each
+    such query until it answered, and each failure came from one.
+
+    XCTest asks for most queries again, twice, before it fails the test, so a query answered late may have done no harm.
+    It excuses only a failure of the step it began in, since an app that has hung may not begin the next query at all,
+    and only when the app was at work on queries from when XCTest first asked, since one that hung then may recover."""
+    test = test_case(name)
+    runs = re.compile(test + r"started[^\n]*\n(.*?)" + test + r"\w+ \((\d+\.\d+) seconds\)", re.DOTALL | re.MULTILINE)
+    failures, unexplained, problems, ends = 0, False, [], []
+    for path, output in outputs.items():
+        for run in runs.finditer(output) if Path(path).name == RUNNER_OUTPUT else ():
+            _, *parts = STEP.split(run[1])
+            times, steps, started = [float(at) for at in parts[::2]], parts[1::2], TEST_START.search(run[1])
+            failed, retries = [len(UNANSWERED.findall(step)) for step in steps], map(RETRY.match, steps)
+            if not any(failed) or not started:
+                continue
+            # XCTest prints that time a moment into the test, in the first step.
+            begun, found = datetime.fromisoformat(started[1]), []
+            start, end = begun - timedelta(seconds=times[0]), begun + timedelta(seconds=float(run[2]))
+            for beside, log in outputs.items():
+                if beside != path and Path(beside).parent == Path(path).parent:
+                    lines = list(LOGGED.finditer(log))
+                    found += unfinished_queries(log, lines, start, end)
+                    during = [line[0] for line in lines if start <= datetime.fromisoformat(line[1]) <= end]
+                    ends.append("\n".join([f"The end of its log in that test, from {beside}:", *during[-LAST_LINES:]]))
+            problems += [problem for _, _, problem in found if problem]
+            late = [((began - start).total_seconds() + STEP_SECONDS, (since - start).total_seconds())
+                    for began, since, problem in found if not problem]
+            asked = [times[max(index - int(retry[1]), 0)] if retry else times[index]
+                     for index, retry in enumerate(retries)]
+            failures += sum(failed)
+            unexplained |= any(
+                count > sum(at <= began < after and since <= first + SILENT_SECONDS for began, since in late)
+                for count, at, after, first in zip(failed, times, [*times[1:], float("inf")], asked))
+    if failures >= len(texts) and not unexplained and not problems and all(LATE.fullmatch(text) for text in texts):
+        return None
+    problem = f"Its app {problems[0]}." if problems else "No log shows its app at work until it answered late."
+    return "\n".join([f"{name} failed: {texts[0].rstrip('.')}. {problem}", *ends])
+
+
+def finished_late(name, count, sessions):
+    """Report whether the runners' session logs show this many audits in this test that XCTest gave up on, and that each
+    of the test's audits finished, at once or, before another began, late, even once the test had ended."""
+    late = 0
+    for log in sessions:
+        for run in re.finditer(test_case(name) + r"started\.", log, re.MULTILINE):
+            ended = re.compile(test_case(name) + r"(?:passed|failed) \(", re.MULTILINE).search(log, run.end())
+            unfinished = None
+            for event in AUDIT_EVENT.finditer(log, run.end()):
+                if ended and event.start() > ended.start() and not unfinished:
+                    break
+                began, gave_up, error = event.groups()
+                if began and unfinished or error not in (None, "(null)"):
+                    return False
+                late += unfinished == "late" and not gave_up
+                unfinished = "late" if gave_up else "begun" if began else None
+            if unfinished:
+                return False
+    return late >= count
+
+
+def audit_problem(name, texts, sessions):
+    """Return the problem of a UI test with these failure texts, each from an audit that ran out of time, or None when
+    none of those audits can have hung: each names only checks that always finish, or the log shows that it finished."""
+    checks = [check for text in texts for check in AUDIT_CHECK.findall(text)]
+    unnamed = sum(not AUDIT_CHECK.search(text) for text in texts)
+    problem = next((f"Its {check} check " + ("may have hung." if timeout else "failed otherwise.")
+                    for check, timeout in checks if check not in FINISHING_CHECKS or not timeout), None)
+    if not problem and unnamed and not finished_late(name, unnamed, sessions()):
+        problem = ("It doesn't name the audit's check, as docs/ios-app/README.md#accessibility-audits has it do, and no "
+                   "log shows that the audit finished late.")
+    return problem and f"{name} failed: {texts[0].rstrip('.')}. {problem}"
+
+
+def reported_late(name, apps, sessions):
+    """Report whether the runners' session logs show that Xcode launched each of these apps in this test, and that the
+    Simulator said that very process was running once XCTest had given up on it, even once the test had ended."""
+    late = Counter()
+    for log in sessions:
+        for run in re.finditer(test_case(name) + r"started\.", log, re.MULTILINE):
+            ended = re.compile(test_case(name) + r"(?:passed|failed) \(", re.MULTILINE).search(log, run.end())
+            launched, waiting = {}, {}
+            for event in LAUNCH_EVENT.finditer(log, run.end()):
+                over = ended and event.start() > ended.start()
+                if over and not waiting:
+                    break
+                app, process, gave_up, reported, running = event.groups()
+                if app:
+                    launched[app] = process
+                    waiting.pop(app, None)
+                elif gave_up and not over and launched.get(gave_up):
+                    waiting[gave_up] = launched[gave_up]
+                elif reported and waiting.get(reported) == running:
+                    late[reported] += 1
+                    del waiting[reported]
+    return Counter(apps) <= late
+
+
+def launch_problem(name, texts, sessions):
+    """Return the problem of a UI test with these failure texts, each from an app without a process ID, or None when the
+    log shows that each app ran before the Simulator said so."""
+    if reported_late(name, [UNREPORTED.fullmatch(text)[1] for text in texts], sessions()):
+        return None
+    return f"{name} failed: {texts[0]}. No log shows that its app ran before the Simulator said so."
+
+
+def test_problems(summary, tests, outputs, outside=None, ran=(), sessions=list):
+    """Return the problems of a test run, other than the failures in outside. Those run again, so a run with them may
+    have passed no test, and then has no output to scan. With ran, a run whose tests all failed as expected needs no
+    pass either. sessions returns the UI test runners' session logs, which are long, so only a slow audit or an
+    unreported launch reads them."""
+    problems, succeeded = [], set()
+    unanswered, audits, unreported = defaultdict(list), defaultdict(list), defaultdict(list)
+    results = SUCCEEDED if ran else ("Passed",)
+    if not outside and (summary.get("result") not in results or summary.get("failedTests") != 0):
+        problems.append(f"the test result is {summary.get('result')} with {summary.get('failedTests')} failed test(s)")
+    counts = [summary.get("passedTests"), summary.get("expectedFailures") if ran else 0]
+    some_succeeded = any(isinstance(count, int) and count > 0 for count in counts)
+    if not some_succeeded and not outside:
+        problems.append("no test passed")
+    if summary.get("skippedTests") != 0:
+        problems.append(f"{summary.get('skippedTests')} test(s) were skipped")
+
+    def visit(node, test, name):
+        if isinstance(node, dict):
+            if node.get("nodeType") == "Test Case":
+                test, name = node.get("nodeIdentifier", test), test_name(node.get("nodeIdentifierURL", ""))
+                if node.get("result") in SUCCEEDED:
+                    succeeded.add(name)
+                elif outside and node.get("result") not in ("Failed", "Skipped"):
+                    # The summary counts those, but not a test that never ended, which wouldn't run again.
+                    problems.append(f"{test} ended as {node.get('result')}")
+            if node.get("nodeType") == "Failure Message":
+                # The summary lists only a test's first failure, and a plan can run a test more than once.
+                text = node.get("name", "")
+                if UNANSWERED.search(text):
+                    unanswered[name].append(text)
+                elif AUDIT_TIMEOUT.search(text):
+                    audits[name].append(text)
+                elif UNREPORTED.fullmatch(text):
+                    unreported[name].append(text)
+                elif outside and not (STOPPED.fullmatch(text) or VOICEOVER_UNREADY.fullmatch(text)
+                                      or VOICEOVER_FAILED_TAP.fullmatch(text) or UNLAUNCHED.match(text)):
+                    problems.append(f"{test} failed: {text}")
+            if node.get("nodeType") == "Runtime Warning":
+                problems.append(f"runtime warning in {test}: {node.get('name', '')}")
+            for value in node.values():
+                visit(value, test, name)
+        elif isinstance(node, list):
+            for value in node:
+                visit(value, test, name)
+
+    visit(tests, "the test run", "")
+    failed = {**outside["tests"], **outside["bundles"]} if outside else {}
+    problems += [f"{name} did not pass" for name in ran
+                 if not any(test == name or test.startswith(name + "/") for test in succeeded)
+                 and name not in failed and name.partition("/")[0] not in failed]
+    if not any(text.strip() for text in outputs.values()) and (some_succeeded or not outside):
+        problems.append("the tests' exported standard output and error are missing or empty, so nothing was scanned "
+                        "for runtime diagnostics")
+    for path, text in outputs.items():
+        problems += [f"{path}:{number}: {line}" for number, line in enumerate(text.splitlines(), 1)
+                     if RUNTIME_DIAGNOSTIC.search(line)]
+    for failure in summary["testFailures"] if outside else ():
+        # A log must excuse a late answer, a slow audit, or an unreported launch even if the test tree doesn't give it,
+        # or its whole bundle runs again.
+        name, text = test_name(failure.get("testIdentifierURL") or ""), failure.get("failureText") or ""
+        if LATE.fullmatch(text) and name not in unanswered:
+            unanswered[name].append(text)
+        elif AUDIT_TIMEOUT.search(text) and name not in audits:
+            audits[name].append(text)
+        elif UNREPORTED.fullmatch(text) and name not in unreported:
+            unreported[name].append(text)
+    # Last, since bin/check-ios prints only the end of these.
+    waits = [launch_problem(name, texts, sessions) for name, texts in unreported.items()]
+    waits += [audit_problem(name, texts, sessions) for name, texts in audits.items()]
+    waits += [query_problem(name, texts, outputs) for name, texts in unanswered.items()]
+    return problems + [problem for problem in waits if problem]
+
+
+def xcresult(bundle, output, name, *command):
+    raw = subprocess.check_output(["xcrun", "xcresulttool", *command, "--path", str(bundle), "--compact"], text=True,
+                                  env=app.environment())
+    (output / f"{name}.json").write_text(raw)
+    return json.loads(raw)
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="check-swift-results", description=__doc__.strip().splitlines()[0])
+    parser.add_argument("bundle", type=Path, help="the .xcresult bundle")
+    parser.add_argument("--build-log", type=Path, required=True, help="xcodebuild's output for the bundle")
+    parser.add_argument("--build-only", action="store_true", help="check a build's result bundle, which ran no tests")
+    parser.add_argument("--outside", type=Path, metavar="FILE",
+                        help=f"exit with status {app.OUTSIDE} when every problem is a failure from outside the tests, "
+                             "naming them in this file")
+    parser.add_argument("--ran", action="append", default=[], metavar="NAME",
+                        help="also fail unless this test, or a test in this test bundle, passed or failed as expected; "
+                             "may repeat")
+    args = parser.parse_args()
+    if not args.bundle.is_dir():
+        print(f"check-swift-results: {args.bundle} is missing; see {args.build_log} for the launch or build failure",
+              file=sys.stderr)
+        return 1
+    output = args.bundle.with_suffix(".validation")
+    output.mkdir(parents=True, exist_ok=True)
+    try:
+        log = args.build_log.read_text(errors="replace")
+    except OSError:
+        log = ""
+    try:
+        build, outside = xcresult(args.bundle, output, "build", "get", "build-results"), None
+        if not args.build_only:
+            summary = xcresult(args.bundle, output, "summary", "get", "test-results", "summary")
+            outside = outside_failures(summary) if args.outside else None
+        problems = build_problems(build, log, outside)
+        if not args.build_only:
+            tests = xcresult(args.bundle, output, "tests", "get", "test-results", "tests")
+            # A rerun replaces its earlier export, which the export won't write over.
+            diagnostics = output / "diagnostics"
+            shutil.rmtree(diagnostics, ignore_errors=True)
+            subprocess.run(["xcrun", "xcresulttool", "export", "diagnostics", "--path", str(args.bundle),
+                            "--output-path", str(diagnostics)], check=True, env=app.environment(),
+                           stdout=subprocess.DEVNULL)
+            outputs = {str(path): path.read_text(errors="replace")
+                       for path in sorted(diagnostics.rglob("StandardOutputAndStandardError*.txt"))}
+            problems += test_problems(summary, tests, outputs, outside, args.ran, lambda: [
+                path.read_text(errors="replace") for path in sorted(diagnostics.rglob("Session-*.log"))])
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        print(f"check-swift-results: could not read {args.bundle}: {error}", file=sys.stderr)
+        return 1
+    (output / "problems.json").write_text(json.dumps(problems, indent=2) + "\n")
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    if problems:
+        print(f"check-swift-results: {args.bundle} has {len(problems)} problem(s)", file=sys.stderr)
+        return 1
+    if outside:
+        args.outside.write_text(json.dumps(outside, indent=2) + "\n")
+        print(f"{args.bundle.name}: {summary['passedTests']} tests passed, and {outside['failedTests']} failed only "
+              "from outside the tests")
+        return app.OUTSIDE
+    print(f"{args.bundle.name}: the build passed with no warnings" if args.build_only else
+          f"{args.bundle.name}: {summary['passedTests']} tests passed with no warnings, skips, or runtime diagnostics")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

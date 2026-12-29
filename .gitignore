@@ -1,0 +1,18 @@
+# project-starter:begin
+.DS_Store
+.cache/
+.config/qmd/
+.env
+.env.*
+!.env.example
+.envrc.local
+__pycache__/
+*.py[cod]
+worktrees/
+
+# ios-app bundle
+.build/
+.swiftpm/
+xcuserdata/
+/Packages/AppTelemetry/Package.resolved
+# project-starter:end
