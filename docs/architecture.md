@@ -37,7 +37,10 @@ bundle. On 2026-12-29 its one set held about 430 grocery and household supplies,
 with no suitcase, bathtub, or car. The owner chose to split it into sets, such as
 a universal one, groceries, and household tasks, so that each app takes the ones
 that suit it, over giving routines emoji or Apple's symbols. That work belongs to
-Project Starter, and routine pictures wait for it.
+Project Starter, in
+[jubishop/project-starter#326](https://github.com/jubishop/project-starter/issues/326)
+and [#327](https://github.com/jubishop/project-starter/issues/327), and routine
+pictures wait for it.
 
 ## Repository layout
 
