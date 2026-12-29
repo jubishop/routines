@@ -24,6 +24,11 @@ person's data stays on their own phone.
 So it also gets what Pantry Dates needed to be public: a privacy policy, a switch
 that turns off problem reports, and a way to send feedback (agent).
 
+**Name:** "Routines: Repeat Checklists" on the App Store, and "Routines" on the
+Home Screen. App Store names are unique, plain "Routines" is probably taken, and
+the rest sets the app apart from habit trackers. The owner chose it over renaming
+the app to something more distinctive.
+
 ## Routines
 
 - **Steps:** a routine is an ordered list of steps. Each is a single task or a
