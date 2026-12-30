@@ -37,14 +37,20 @@ apart from the views, where fast tests cover them (agent).
 ## Clip art
 
 Routine pictures come from Project Starter's [`clip-art`](clip-art/README.md)
-bundle. On 2026-12-29 its one set held about 430 grocery and household supplies,
-with no suitcase, bathtub, or car. The owner chose to split it into sets, such as
-a universal one, groceries, and household tasks, so that each app takes the ones
-that suit it, over giving routines emoji or Apple's symbols. That work belongs to
-Project Starter, in
-[jubishop/project-starter#326](https://github.com/jubishop/project-starter/issues/326)
-and [#327](https://github.com/jubishop/project-starter/issues/327), and routine
-pictures wait for it.
+bundle, whose drawings come in sets. Routines takes two, in this order:
+`universal`, for things any app might picture, and `household`, for supplies and
+jobs around the home. It leaves out `groceries`, whose food and drink don't suit a
+routine.
+
+On 2026-12-29 the bundle had one set of about 430 grocery and household supplies,
+with no suitcase, bathtub, or car. The owner chose to split it, so that each app
+takes the sets that suit it, over giving routines emoji or Apple's symbols
+([jubishop/project-starter#326](https://github.com/jubishop/project-starter/issues/326)).
+`universal` is empty until
+[jubishop/project-starter#327](https://github.com/jubishop/project-starter/issues/327)
+draws it, along with household jobs, and routine pictures wait for that. Neither
+set names a [fallback](clip-art/README.md#using-the-drawings) yet, so the app must
+name its own.
 
 ## Repository layout
 
