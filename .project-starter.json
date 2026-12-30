@@ -555,7 +555,12 @@
       "sentryProjects": [],
       "uiTestMap": ""
     },
-    "clip-art": {}
+    "clip-art": {
+      "sets": [
+        "universal",
+        "household"
+      ]
+    }
   },
   "production": [
     "Packages/AppTelemetry/Package.swift",
