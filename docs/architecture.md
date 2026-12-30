@@ -46,11 +46,12 @@ On 2026-12-29 the bundle had one set of about 430 grocery and household supplies
 with no suitcase, bathtub, or car. The owner chose to split it, so that each app
 takes the sets that suit it, over giving routines emoji or Apple's symbols
 ([jubishop/project-starter#326](https://github.com/jubishop/project-starter/issues/326)).
-`universal` is empty until
-[jubishop/project-starter#327](https://github.com/jubishop/project-starter/issues/327)
-draws it, along with household jobs, and routine pictures wait for that. Neither
-set names a [fallback](clip-art/README.md#using-the-drawings) yet, so the app must
-name its own.
+Project Starter 4.60.0 then drew `universal`, such as a suitcase, a car, and a
+paw print, and added jobs around the home to `household`
+([jubishop/project-starter#327](https://github.com/jubishop/project-starter/issues/327)).
+`universal` names the checklist as the
+[fallback](clip-art/README.md#using-the-drawings), which suits any routine, so the
+app need not name its own.
 
 ## Repository layout
 

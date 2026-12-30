@@ -1,13 +1,335 @@
 {
-  "revision": 1,
+  "revision": 2,
+  "fallback": "checklist",
   "categories": [
+    {"key": "travel", "name": "Travel"},
+    {"key": "places", "name": "Places"},
+    {"key": "activities", "name": "Activities"},
+    {"key": "everyday", "name": "Everyday"},
+    {"key": "weather", "name": "Weather"},
     {"key": "household", "name": "Household"},
+    {"key": "home-and-garden", "name": "Home and garden"},
     {"key": "personal-care", "name": "Personal care"},
     {"key": "baby", "name": "Baby"},
     {"key": "pets", "name": "Pets"},
     {"key": "other", "name": "Other"}
   ],
   "items": [
+    {
+      "key": "airplane",
+      "name": "Airplane",
+      "category": "travel",
+      "expires": false,
+      "synonyms": ["plane", "flight", "fly", "flying", "airport", "boarding", "travel"]
+    },
+    {
+      "key": "backpack",
+      "name": "Backpack",
+      "category": "travel",
+      "expires": false,
+      "synonyms": ["backpacking", "book bag", "daypack", "rucksack", "school bag"]
+    },
+    {
+      "key": "beach",
+      "name": "Beach",
+      "category": "travel",
+      "expires": false,
+      "synonyms": ["beach day", "seaside", "ocean", "beach umbrella"]
+    },
+    {
+      "key": "bicycle",
+      "name": "Bicycle",
+      "category": "travel",
+      "expires": false,
+      "synonyms": ["bike", "bike ride", "cycling"]
+    },
+    {
+      "key": "car",
+      "name": "Car",
+      "category": "travel",
+      "expires": false,
+      "synonyms": ["automobile", "vehicle", "drive", "road trip", "car wash", "flat tire", "tires", "driving", "commute", "oil change"]
+    },
+    {
+      "key": "map",
+      "name": "Map",
+      "category": "travel",
+      "expires": false,
+      "synonyms": ["directions", "navigation", "route", "sightseeing", "itinerary", "travel plans"]
+    },
+    {
+      "key": "mountains",
+      "name": "Mountains",
+      "category": "travel",
+      "expires": false,
+      "synonyms": ["mountain", "hike", "hiking", "trail", "national park"]
+    },
+    {
+      "key": "passport",
+      "name": "Passport",
+      "category": "travel",
+      "expires": false,
+      "synonyms": ["visa", "travel documents", "customs"]
+    },
+    {
+      "key": "sailboat",
+      "name": "Sailboat",
+      "category": "travel",
+      "expires": false,
+      "synonyms": ["boat", "boating", "sailing", "sail", "cruise", "lake"]
+    },
+    {
+      "key": "suitcase",
+      "name": "Suitcase",
+      "category": "travel",
+      "expires": false,
+      "synonyms": ["pack", "packing", "trip", "vacation", "luggage", "travel bag", "unpack"]
+    },
+    {
+      "key": "tent",
+      "name": "Tent",
+      "category": "travel",
+      "expires": false,
+      "synonyms": ["camp", "camping", "camping trip", "campsite", "campground"]
+    },
+    {
+      "key": "train",
+      "name": "Train",
+      "category": "travel",
+      "expires": false,
+      "synonyms": ["railway", "subway", "metro", "train station"]
+    },
+    {
+      "key": "garden",
+      "name": "Garden",
+      "category": "places",
+      "expires": false,
+      "synonyms": ["yard", "backyard", "front yard", "yard work", "gardening", "flower bed", "vegetable garden"]
+    },
+    {
+      "key": "house",
+      "name": "House",
+      "category": "places",
+      "expires": false,
+      "synonyms": ["home", "cabin", "cottage", "open house", "moving", "housework", "house cleaning"]
+    },
+    {
+      "key": "office",
+      "name": "Office",
+      "category": "places",
+      "expires": false,
+      "synonyms": ["office building", "work", "workday", "workplace", "job", "meeting"]
+    },
+    {
+      "key": "school",
+      "name": "School",
+      "category": "places",
+      "expires": false,
+      "synonyms": ["class", "classroom", "college", "back to school", "first day of school"]
+    },
+    {
+      "key": "store",
+      "name": "Store",
+      "category": "places",
+      "expires": false,
+      "synonyms": ["shop", "shopping", "grocery shopping", "grocery store", "errands", "market", "mall"]
+    },
+    {
+      "key": "swimming-pool",
+      "name": "Swimming pool",
+      "category": "places",
+      "expires": false,
+      "synonyms": ["pool", "swim", "swimming", "swim lessons"]
+    },
+    {
+      "key": "book",
+      "name": "Book",
+      "category": "activities",
+      "expires": false,
+      "synonyms": ["read", "reading", "study", "studying", "homework", "book club", "exam"]
+    },
+    {
+      "key": "camera",
+      "name": "Camera",
+      "category": "activities",
+      "expires": false,
+      "synonyms": ["photo", "photos", "photography", "photo shoot", "pictures"]
+    },
+    {
+      "key": "dumbbell",
+      "name": "Dumbbell",
+      "category": "activities",
+      "expires": false,
+      "synonyms": ["workout", "gym", "exercise", "leg day", "weights", "weightlifting", "strength training", "fitness"]
+    },
+    {
+      "key": "game-controller",
+      "name": "Game controller",
+      "category": "activities",
+      "expires": false,
+      "synonyms": ["video games", "gaming", "game night", "video game console"]
+    },
+    {
+      "key": "music-note",
+      "name": "Music note",
+      "category": "activities",
+      "expires": false,
+      "synonyms": ["music", "song", "sing", "piano", "guitar", "violin", "concert", "band practice"]
+    },
+    {
+      "key": "paint-palette",
+      "name": "Paint palette",
+      "category": "activities",
+      "expires": false,
+      "synonyms": ["painting", "art", "crafts", "drawing", "watercolor", "art class"]
+    },
+    {
+      "key": "running-shoes",
+      "name": "Running shoes",
+      "category": "activities",
+      "expires": false,
+      "synonyms": ["running shoe", "run", "running", "jog", "jogging", "walk", "marathon", "sneakers"]
+    },
+    {
+      "key": "soccer-ball",
+      "name": "Soccer ball",
+      "category": "activities",
+      "expires": false,
+      "synonyms": ["soccer", "football", "sports", "ball", "team practice"]
+    },
+    {
+      "key": "yoga-mat",
+      "name": "Yoga mat",
+      "category": "activities",
+      "expires": false,
+      "synonyms": ["yoga", "stretch", "stretching", "pilates", "meditation"]
+    },
+    {
+      "key": "alarm-clock",
+      "name": "Alarm clock",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["alarm", "clock", "wake up", "deadline", "timer"]
+    },
+    {
+      "key": "balloons",
+      "name": "Balloons",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["balloon", "party", "birthday party", "celebration", "celebrate"]
+    },
+    {
+      "key": "bed",
+      "name": "Bed",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["bedtime", "bedtime routine", "sleep", "nap", "bedroom", "make the bed", "bed sheets", "bedding"]
+    },
+    {
+      "key": "calendar",
+      "name": "Calendar",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["date", "schedule", "appointment", "month", "monthly", "weekly", "plan the week"]
+    },
+    {
+      "key": "checklist",
+      "name": "Checklist",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["list", "to do", "to do list", "task", "tasks", "routine", "chores", "checkup"]
+    },
+    {
+      "key": "computer",
+      "name": "Computer",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["laptop", "backup", "software", "website", "coding"]
+    },
+    {
+      "key": "envelope",
+      "name": "Envelope",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["mail", "letter", "mailbox", "check the mail", "post office", "email", "send a package"]
+    },
+    {
+      "key": "gift",
+      "name": "Gift",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["present", "presents", "birthday", "christmas", "anniversary", "valentine's day", "wrapping paper"]
+    },
+    {
+      "key": "keys",
+      "name": "Keys",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["key", "lock", "lock up", "spare key", "car keys"]
+    },
+    {
+      "key": "money",
+      "name": "Money",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["cash", "bills", "pay bills", "budget", "taxes", "rent", "bank", "savings"]
+    },
+    {
+      "key": "paw-print",
+      "name": "Paw print",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["pet", "pets", "dog", "cat", "puppy", "kitten", "vet", "walk the dog", "dog walking"]
+    },
+    {
+      "key": "phone",
+      "name": "Phone",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["cell phone", "smartphone", "phone call", "call", "text message"]
+    },
+    {
+      "key": "place-setting",
+      "name": "Place setting",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["dinner", "lunch", "breakfast", "brunch", "meal", "eat", "restaurant", "set the table"]
+    },
+    {
+      "key": "stethoscope",
+      "name": "Stethoscope",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["doctor", "nurse", "hospital", "clinic", "health", "physical exam"]
+    },
+    {
+      "key": "tooth",
+      "name": "Tooth",
+      "category": "everyday",
+      "expires": false,
+      "synonyms": ["teeth", "dentist", "dental appointment", "orthodontist"]
+    },
+    {
+      "key": "snowflake",
+      "name": "Snowflake",
+      "category": "weather",
+      "expires": false,
+      "synonyms": ["snow", "winter", "cold", "snow day", "skiing", "winterize"]
+    },
+    {
+      "key": "sun",
+      "name": "Sun",
+      "category": "weather",
+      "expires": false,
+      "synonyms": ["sunny", "summer", "morning", "morning routine", "sunrise", "daytime", "hot day"]
+    },
+    {
+      "key": "umbrella",
+      "name": "Umbrella",
+      "category": "weather",
+      "expires": false,
+      "synonyms": ["rain", "rainy day", "storm", "hurricane", "bad weather"]
+    },
     {
       "key": "air-freshener",
       "name": "Air freshener",
@@ -174,7 +496,7 @@
       "name": "Scrub brush",
       "category": "household",
       "expires": false,
-      "synonyms": ["cleaning brush", "dish brush", "toilet brush"]
+      "synonyms": ["grill brush", "cleaning brush", "dish brush", "toilet brush"]
     },
     {
       "key": "sponges",
@@ -217,6 +539,167 @@
       "category": "household",
       "expires": false,
       "synonyms": ["sandwich bags", "freezer bags", "storage bags", "resealable bags"]
+    },
+    {
+      "key": "bathtub",
+      "name": "Bathtub",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["bath tub", "bath time", "take a bath", "take a shower", "clean the bathroom", "scrub the tub"]
+    },
+    {
+      "key": "broom",
+      "name": "Broom",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["dustpan", "broom and dustpan", "sweep", "sweeping", "sweep the floor"]
+    },
+    {
+      "key": "clothes-iron",
+      "name": "Clothes iron",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["steam iron", "ironing", "ironing board", "iron the clothes", "iron shirts"]
+    },
+    {
+      "key": "cooking-pot",
+      "name": "Cooking pot",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["saucepan", "stockpot", "cookware", "pots and pans", "cook dinner", "meal prep"]
+    },
+    {
+      "key": "dishwasher",
+      "name": "Dishwasher",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["load the dishwasher", "unload the dishwasher", "do the dishes", "dirty dishes"]
+    },
+    {
+      "key": "garden-hose",
+      "name": "Garden hose",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["water hose", "sprinkler", "watering", "water the garden", "water the lawn"]
+    },
+    {
+      "key": "grill",
+      "name": "Grill",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["barbecue grill", "bbq grill", "barbecuing", "cookout"]
+    },
+    {
+      "key": "hot-tub",
+      "name": "Hot tub",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["jacuzzi", "spa", "whirlpool"]
+    },
+    {
+      "key": "ladder",
+      "name": "Ladder",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["step ladder", "stepladder", "clean the gutters"]
+    },
+    {
+      "key": "lawn-mower",
+      "name": "Lawn mower",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["lawnmower", "mower", "lawn care", "mow", "mowing", "mow the lawn", "cut the grass"]
+    },
+    {
+      "key": "mop",
+      "name": "Mop",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["mop bucket", "mopping", "mop the floors", "wash the floors"]
+    },
+    {
+      "key": "oven",
+      "name": "Oven",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["stove", "stovetop", "kitchen range", "clean the oven"]
+    },
+    {
+      "key": "paint-roller",
+      "name": "Paint roller",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["wall paint", "house paint", "paint the walls", "paint a room", "redecorate"]
+    },
+    {
+      "key": "potted-plant",
+      "name": "Potted plant",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["house plant", "houseplant", "indoor plant", "water the plants", "repot"]
+    },
+    {
+      "key": "rake",
+      "name": "Rake",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["leaf rake", "raking", "rake leaves", "fallen leaves"]
+    },
+    {
+      "key": "refrigerator",
+      "name": "Refrigerator",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["fridge", "freezer", "mini fridge", "clean the fridge"]
+    },
+    {
+      "key": "sink",
+      "name": "Sink",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["kitchen sink", "bathroom sink", "faucet", "leaky faucet", "plumbing"]
+    },
+    {
+      "key": "snow-shovel",
+      "name": "Snow shovel",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["shovel", "shoveling", "shovel snow", "shovel the driveway"]
+    },
+    {
+      "key": "toilet",
+      "name": "Toilet",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["toilet bowl", "toilet seat", "scrub the toilet", "unclog the toilet"]
+    },
+    {
+      "key": "toolbox",
+      "name": "Toolbox",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["tool box", "tools", "repair kit", "home repair", "fix things", "handyman", "maintenance", "home improvement"]
+    },
+    {
+      "key": "trash-can",
+      "name": "Trash can",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["garbage can", "trash bin", "recycling bin", "take out the trash", "garbage day"]
+    },
+    {
+      "key": "vacuum",
+      "name": "Vacuum",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["vacuum cleaner", "vacuuming", "hoover", "vacuum the carpet"]
+    },
+    {
+      "key": "washing-machine",
+      "name": "Washing machine",
+      "category": "home-and-garden",
+      "expires": false,
+      "synonyms": ["washer", "laundry", "do the laundry", "wash clothes", "fold clothes", "fold the laundry", "laundry day"]
     },
     {
       "key": "allergy-medicine",
