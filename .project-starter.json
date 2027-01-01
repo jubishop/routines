@@ -267,7 +267,12 @@
       "appStore": true,
       "buildSecrets": "",
       "versionTrailers": {},
-      "sentryProjects": [],
+      "sentryOrg": "artisanal-software",
+      "sentryProjects": [
+        "routines-ios"
+      ],
+      "sentryLabels": {},
+      "sentryIntakePriority": "p2",
       "uiTestMap": ""
     },
     "clip-art": {

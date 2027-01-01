@@ -52,6 +52,16 @@ project first deploys, describe how it deploys, how nonfunctional changes skip
 deployment, and the manual override, following the
 [deployment policy](foundation/engineering-policy.md#deployment-decisions).
 
+## Sentry intake and triage
+
+The `ios-app` bundle's
+[Sentry intake](../.agents/scripts/sentry-cli/README.md) tracks each unresolved
+error and feedback item of `routines-ios` in a GitHub issue, each morning or on
+`gh workflow run sentry-intake.yml`, with the token that
+[Running Routines](running-routines.md#sentry) records. `bin/snissue` and
+`bin/snfeedback` list the unresolved items and start an agent on the one picked.
+They need the [`sentry` CLI](https://cli.sentry.dev) signed in.
+
 ## Project Starter
 
 `.project-starter.json` records the installed Project Starter release, the
