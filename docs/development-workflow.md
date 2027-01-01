@@ -25,22 +25,34 @@ it before running `direnv allow`; search does not need it.
 
 ## Checks
 
-Follow the [check schedule](foundation/engineering-policy.md#checks). This
-project has no application yet, so it has no `bin/check-application`, and
-`bin/check --full` runs only the foundation checks. When application code
-arrives, add `bin/check-application` and describe what it runs here.
+Follow the [check schedule](foundation/engineering-policy.md#checks).
+`bin/check --full` runs `bin/check-application`, which on a Mac runs
+`bin/check-ios --landing --reuse`, from the
+[`ios-app` bundle](ios-app/README.md). That checks the Swift formatting, runs
+RoutinesKit's tests on the Mac, builds the Release app, and runs the test plan on
+an iPhone Simulator: its package and hosted tests, and the UI tests of the
+screens a change touches. It fails on any warning, and skips all of it when the
+same files passed in the last 7 days.
 
-The [`ios-app` bundle](ios-app/README.md#adopting)'s Swift checks and push gate
-aren't wired in yet, since they need the Xcode project. Its settings in
-`.project-starter.json` name the planned
-[layout](architecture.md#repository-layout).
+[`ios/ui-tests.json`](../ios/ui-tests.json) maps each UI test class to the files
+it tests most directly, as [landing checks](ios-app/README.md#landing-checks)
+describes. A new class needs its entry there. `bin/check-ios` alone runs every
+UI test, as each release does first.
+
+- **Push gate:** `bin/pre-push-application` refuses a push that changes the app,
+  or the settings its check reads, without a recorded pass.
+- **Second Mac:** `git config routines.testHost mac-mini` runs the checks on the
+  Mac mini, and `bin/check-ios --here` keeps them on this one.
+- **Hosted CI:** [the workflow](../.github/workflows/check.yml) runs
+  `bin/check --full` on Linux, where it has only the foundation checks. The push
+  gate covers the app.
 
 ## Runtime and toolchain versions
 
-No application runtime is declared yet; the foundation tools under
-[Setup](#setup) are the only requirements. When the project adds a runtime or
-toolchain, list its minimum supported version and where it is declared,
-following the
+The app targets iOS 27 or later, set by `IPHONEOS_DEPLOYMENT_TARGET` in
+`ios/Config/Base.xcconfig`, and its checks need macOS 27 with Xcode 27 or later.
+GRDB is pinned to an exact release in `ios/RoutinesKit/Package.swift`, so move it
+to each new release deliberately. Follow the
 [version policy](foundation/engineering-policy.md#runtime-and-toolchain-versions).
 
 ## Deployment

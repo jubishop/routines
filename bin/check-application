@@ -1,0 +1,4 @@
+#!/bin/sh
+if command -v xcodebuild >/dev/null; then
+  exec bin/check-ios --landing --reuse
+fi

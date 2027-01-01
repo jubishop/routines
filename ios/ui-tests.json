@@ -1,0 +1,23 @@
+{
+  "target": "RoutinesUITests",
+  "folder": "ios/RoutinesUITests",
+  "smoke": ["LaunchTests"],
+  "covers": {
+    "LaunchTests": [
+      "ios/Routines/Components/MessageView.swift",
+      "ios/Routines/RoutinesApp.swift",
+      "ios/Routines/Views/LaunchFailedView.swift",
+      "ios/Routines/Views/RootView.swift",
+      "ios/Routines/Views/RoutinesView.swift",
+      "ios/RoutinesKit/Sources/RoutinesKit/AppDatabase.swift",
+      "ios/RoutinesKit/Sources/RoutinesKit/LaunchModel.swift",
+      "ios/RoutinesKit/Sources/RoutinesKit/TestLaunch.swift"
+    ]
+  },
+  "none": [
+    "ios/Config/Version.xcconfig",
+    "ios/RoutinesAppTests/*",
+    "ios/RoutinesKit/Tests/*",
+    "ios/ui-tests.json"
+  ]
+}

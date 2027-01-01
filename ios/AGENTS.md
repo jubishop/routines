@@ -86,6 +86,26 @@ exception, with its reason; those win.
   `bin/new-simulator`, and delete it after.
 <!-- project-starter:end -->
 
-## This app
+These rules apply to everything under `ios/`, in addition to the root
+[`AGENTS.md`](../AGENTS.md). Read the [iOS app guide](../docs/ios-app.md) for
+the layout, variants, and commands.
 
-Add the app's own rules and its exceptions to the shared ones here.
+## Routines
+
+- **Views:** each goes in its own file under `Views/`, and reusable UI under
+  `Components/`.
+- **Dependencies:** GRDB, pinned to an exact release, and Sentry through the
+  `ios-app` bundle's AppTelemetry package are the only third-party packages.
+  Use the platform or small in-house code for everything else.
+- **Privacy:** no report or log may hold the text of a routine or task. Report a
+  failure only through a `FailureReporter`, which keeps an error's domain and
+  code but not its description, and never print or log anywhere else, which a
+  test checks; see [Sentry](../docs/ios-app.md#sentry).
+- **iPhone Duo:** every screen works on its inner display too, which the
+  checks don't run on; see
+  [how to open it](../docs/ios-app.md#run-the-dev-app).
+- **Messages:** use `MessageView` in place of `ContentUnavailableView`, which
+  clips large text.
+- **Dark mode:** a new iOS 27 Simulator ignores a switch to it until it
+  restarts, so the audits check light mode. `TextColorTests` checks both, so add
+  each new text color or background to it.

@@ -4,9 +4,10 @@ status: current
 
 # Architecture
 
-Routines is to be a native iPhone app that keeps everything in a database on the
+Routines is a native iPhone app that is to keep everything in a database on the
 phone, built the way [Pantry Dates](https://github.com/jubishop/pantrydates) is.
-The [product brief](product-brief.md) says what it does. The owner made these
+The [product brief](product-brief.md) says what it is to do, and the
+[iOS app guide](ios-app.md) describes what is built. The owner made these
 decisions on 2026-12-29, except those marked as the agent's.
 
 ## Stack
@@ -55,7 +56,7 @@ app need not name its own.
 
 ## Repository layout
 
-The bundle settings in `.project-starter.json` already name these paths (agent):
+The bundle settings in `.project-starter.json` name these paths (agent):
 
 - `ios/`: the app, its Xcode project, and its tests.
 - `ios/RoutinesKit/`: the Swift package with the database, the rules for runs, and

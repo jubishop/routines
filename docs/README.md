@@ -58,6 +58,8 @@ hand-written pages to bypass failed checks.
   decisions.
 - [Architecture](architecture.md): the stack, how routines and runs are stored,
   clip art, and the repository layout.
+- [iOS app guide](ios-app.md): the app's layout, variants, database, Sentry
+  reports, and how to test and run it.
 - [iOS app tooling](ios-app/README.md): Project Starter's `ios-app` bundle,
   with its Swift checks, release commands, Sentry intake and triage, and
   AppTelemetry.
@@ -68,5 +70,5 @@ hand-written pages to bypass failed checks.
 - [Development workflow](development-workflow.md): this project's setup,
   checks, versions, and deployment.
 - [Running Routines](running-routines.md): the Apple and Sentry records the app
-  runs on, its App Privacy answers, and the DSN it is to compile in.
+  runs on, its App Privacy answers, and its DSN.
 - [Git remotes](git-remotes.md): the primary remote and fresh-clone setup.

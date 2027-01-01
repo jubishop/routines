@@ -83,7 +83,7 @@ Routines' two records are in Sentry organization `artisanal-software`, under tea
 | Project `routines-ios` (Apple iOS), ID `4512703867846656` | The app's crashes, errors, and feedback |
 | Internal integration "routines GitHub Sentry intake", slug `routines-github-sentry-intake-323442`, with `org:read`, `project:read`, `event:read`, and `event:write` | Its token, ID `11419788`, is the `SENTRY_AUTH_TOKEN` secret of this repository's GitHub `sentry` environment, which accepts only `main`, for the [daily intake](development-workflow.md#sentry-intake-and-triage); no other copy exists |
 
-The project's DSN is public, because every Release build is to contain it:
+The project's DSN is public, because every Release build contains it:
 
 ```text
 https://6408eadb9337c5bd4ec9d5d9385719ec@o4508469263663104.ingest.us.sentry.io/4512703867846656

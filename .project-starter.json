@@ -273,7 +273,7 @@
       ],
       "sentryLabels": {},
       "sentryIntakePriority": "p2",
-      "uiTestMap": ""
+      "uiTestMap": "ios/ui-tests.json"
     },
     "clip-art": {
       "sets": [

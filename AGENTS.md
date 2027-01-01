@@ -35,9 +35,9 @@ take precedence over this block and the foundation pages wherever they differ.
 
 Routines is a native iPhone app, to be public on the App Store, for running
 repeatable routines and checking off their tasks, with all data on the phone and
-no server. It has no application yet. Read the
-[product brief](docs/product-brief.md) before product work and the
-[architecture](docs/architecture.md) before technical work.
+no server. It is in `ios/`, with its own [rules](ios/AGENTS.md) and
+[guide](docs/ios-app.md). Read the [product brief](docs/product-brief.md) before
+product work and the [architecture](docs/architecture.md) before technical work.
 
 - **Model:** follow [Pantry Dates](https://github.com/jubishop/pantrydates), its
   sibling app, for whatever these pages leave open, such as structure, checks,
@@ -46,6 +46,9 @@ no server. It has no application yet. Read the
   Starter, never in this repository's copy.
 - **Commands:** the [development workflow](docs/development-workflow.md)
   describes this project's commands. Record new ones there, not here.
+- **Mac checks:** run `bin/check --full` on a Mac before every push that changes
+  the app. Hosted CI passes without checking it, and the push gate refuses such
+  a push without a recorded pass.
 - **Private details:** this repository is public. Keep the owner's real routines
   and tasks out of commits, docs, issues, tests, and screenshots, and all text
   typed into the app out of its reports and logs.
