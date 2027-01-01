@@ -11,6 +11,7 @@
       "ios/Routines/Views/RoutinesView.swift",
       "ios/RoutinesKit/Sources/RoutinesKit/AppDatabase.swift",
       "ios/RoutinesKit/Sources/RoutinesKit/LaunchModel.swift",
+      "ios/RoutinesKit/Sources/RoutinesKit/Migrations.swift",
       "ios/RoutinesKit/Sources/RoutinesKit/TestLaunch.swift"
     ]
   },
