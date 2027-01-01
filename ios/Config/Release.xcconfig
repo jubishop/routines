@@ -5,6 +5,7 @@
 ROUTINES_VARIANT = release
 ROUTINES_BUNDLE_IDENTIFIER = com.artisanalsoftware.Routines
 ROUTINES_DISPLAY_NAME = Routines
+ROUTINES_APP_ICON = AppIcon
 
 DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
 SWIFT_COMPILATION_MODE = wholemodule

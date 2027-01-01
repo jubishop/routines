@@ -23,6 +23,7 @@ rest.
 | `ios/Routines.xcodeproj` | The Routines app, the RoutinesAppTests and RoutinesUITests targets, and the shared Routines scheme. |
 | `ios/Config/` | The `.xcconfig` build settings. |
 | `ios/Routines/` | The app target: the app lifecycle, its SwiftUI views, assets, and `Info.plist`. |
+| `ios/Icons/` | The script that draws the [app icons](#app-icons). |
 | `ios/RoutinesAppTests/` | Hosted tests, which run inside Routines Dev. |
 | `ios/RoutinesUITests/` | XCUITest UI tests. |
 | `ios/RoutinesKit/` | A local Swift package of everything but the views: `Sources/RoutinesKit` and `Tests/RoutinesKitTests`. |
@@ -47,6 +48,7 @@ configuration named Debug, so the names stay Debug and Release.
 | Bundle ID | `com.artisanalsoftware.Routines.dev` | `com.artisanalsoftware.Routines` |
 | Runs on | The Simulator | iPhones, through TestFlight and the App Store |
 | Sentry | Never starts | Reports, except in the Simulator |
+| [Icon](#app-icons) | `DevAppIcon`, light green | `AppIcon`, the app's deep green |
 
 `Config/Base.xcconfig` holds the shared settings, `Dev.xcconfig` and
 `Release.xcconfig` the variant values, and `Routines.xcconfig`,
@@ -58,8 +60,17 @@ variant to the app, which reads it and the build's own values through
 RoutinesKit's `AppConfiguration` and stops at launch when one is missing or
 invalid.
 
-Neither variant has an icon until
-[jubishop/routines#5](https://github.com/jubishop/routines/issues/5) adds them.
+## App icons
+
+`swift ios/Icons/generate-app-icons.swift` draws both app icons into
+`Routines/Assets.xcassets`: a white arrow looping around a checkmark, for
+something done again and again, on the accent color's light-mode green,
+`#096E53`, for Routines, and on a lighter green, `#2FA882`, for Routines Dev.
+After changing the drawing, run it and commit the images. Each is one opaque
+1024-pixel PNG, since App Store Connect rejects an icon with an alpha channel,
+and iOS rounds the corners. `ROUTINES_APP_ICON` in each variant's `.xcconfig`
+file picks the variant's icon. The drawing isn't an SF Symbol, since Apple's SF
+Symbols license excludes app icons.
 
 ## Local database
 
