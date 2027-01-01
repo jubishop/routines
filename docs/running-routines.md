@@ -63,7 +63,9 @@ says what each covers and why:
 To change them, add with `POST /iris/v1/appDataUsages` or remove with `DELETE` on
 one's ID, then publish by setting `published` with
 `PATCH /iris/v1/appDataUsagesPublishState/6855236414`. Read them back from
-`/iris/v1/apps/6855236414/dataUsages`.
+`/iris/v1/apps/6855236414/dataUsages?include=category,purpose,dataProtection`,
+which without `include` names none of the answers, and whether they are published
+from `/iris/v1/apps/6855236414/dataUsagePublishState`.
 
 The privacy policy URL, which the API can set, is
 `https://github.com/jubishop/routines/blob/main/PRIVACY.md`.
