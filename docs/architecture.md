@@ -29,11 +29,27 @@ decisions on 2026-12-29, except those marked as the agent's.
 
 ## Routines and runs
 
-A run is its own copy of the routine's steps, groups, tasks, and notes, not marks
-on the routine. That is what lets the person edit a routine during a run, add a
-task to one run only, and open a past run as it was. The rules for which step is
+A run is its own copy of the routine's name, steps, groups, tasks, and notes, not
+marks on the routine. That is what lets the person edit a routine during a run,
+add a task to one run only, and open a past run as it was. The rules for which step is
 current, what can be checked, and when a run is finished belong in the package,
 apart from the views, where fast tests cover them (agent).
+
+These details of the [product brief](product-brief.md#runs)'s rules are the
+agent's, from 2027-01-01:
+
+- **Reopening:** any done or skipped task can be reopened, even in a step after
+  the current one.
+- **Adding to the run:** a task can join any group with an open task, or become a
+  step at or after the current one. A finished run takes one only after its last
+  step, and is then unfinished again.
+- **Adding to the routine:** the task goes in the matching place as long as the
+  routine has the same steps in the same order as the run, apart from those added
+  for the run only. New names and notes, and changes to a group's tasks, don't
+  count. Otherwise it becomes the routine's last step, even when it joined a group
+  in the run.
+- **Nothing to do:** a run of a routine with no tasks is finished as it starts.
+- **Deleting a routine** deletes all its runs, even one in progress.
 
 ## Clip art
 

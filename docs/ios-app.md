@@ -12,7 +12,8 @@ runs from the repository root on the command line, without opening Xcode. It
 needs macOS 27 with Xcode 27 or later and an iOS 27 Simulator runtime, which
 `xcodebuild -downloadPlatform iOS` installs.
 
-So far the app opens its database, which has no tables, and shows an empty list.
+So far the app opens its database and shows an empty list. RoutinesKit can store
+routines and work through runs of them, but no screen uses that yet.
 [jubishop/routines#1](https://github.com/jubishop/routines/issues/1) tracks the
 rest.
 
@@ -64,8 +65,20 @@ Neither variant has an icon until
 ## Local database
 
 RoutinesKit's `AppDatabase` opens a GRDB `DatabaseQueue` at
-`Application Support/Database/db.sqlite`. When it can't, the app says so in
-place of its list, with another try.
+`Application Support/Database/db.sqlite` and runs the migrations in
+`Migrations.swift` that it lacks. When it can't, the app says so in place of its
+list, with another try. Dev empties its database when the schema changes, so a
+migration can still change until a build that runs it ships.
+
+| Tables | What they hold |
+| --- | --- |
+| `routine`, `routineStep`, `routineTask` | Each routine as it is now. |
+| `run`, `runStep`, `runTask` | Each run's own copy, with its times and each task's state. `runStep.routineStepId` names the routine's step that it matches. |
+
+A step without a `groupName` is a single task, its only one. Deleting a routine
+deletes its runs too. `Run` holds the
+[rules for a run](architecture.md#routines-and-runs), and `RunStorage.swift`
+changes one only as they allow.
 
 ## Sentry
 
