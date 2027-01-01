@@ -15,6 +15,9 @@ struct BuildSettingsTests {
     #expect(info["ITSAppUsesNonExemptEncryption"] as? Bool == false)
     let commit = try #require(info["GitCommit"] as? String)
     #expect(commit.wholeMatch(of: /[0-9a-f]{40}/) != nil)
+    let icons = info["CFBundleIcons"] as? [String: Any]
+    let primaryIcon = icons?["CFBundlePrimaryIcon"] as? [String: Any]
+    #expect(primaryIcon?["CFBundleIconName"] as? String == "DevAppIcon")
   }
 
   @Test func runsOnlyOnIPhone() {

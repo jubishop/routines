@@ -17,6 +17,7 @@
   },
   "none": [
     "ios/Config/Version.xcconfig",
+    "ios/Icons/*",
     "ios/RoutinesAppTests/*",
     "ios/RoutinesKit/Tests/*",
     "ios/ui-tests.json"
