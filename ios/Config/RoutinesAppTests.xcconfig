@@ -1,0 +1,9 @@
+// The hosted test target, whose tests run inside Routines Dev, for what
+// package tests cannot reach: the built app's settings and the app's own
+// types.
+PRODUCT_NAME = RoutinesAppTests
+PRODUCT_BUNDLE_IDENTIFIER = com.artisanalsoftware.Routines.AppTests
+GENERATE_INFOPLIST_FILE = YES
+TEST_HOST = $(BUILT_PRODUCTS_DIR)/Routines.app/Routines
+BUNDLE_LOADER = $(TEST_HOST)
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks @loader_path/Frameworks

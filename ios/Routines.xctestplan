@@ -1,0 +1,45 @@
+{
+  "configurations" : [
+    {
+      "id" : "52000000-0000-4000-8000-00000000003C",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:Routines.xcodeproj",
+      "identifier" : "52000000000000000000000A",
+      "name" : "Routines"
+    }
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:RoutinesKit",
+        "identifier" : "RoutinesKitTests",
+        "name" : "RoutinesKitTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Routines.xcodeproj",
+        "identifier" : "520000000000000000000032",
+        "name" : "RoutinesAppTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Routines.xcodeproj",
+        "identifier" : "52000000000000000000000B",
+        "name" : "RoutinesUITests"
+      }
+    }
+  ],
+  "version" : 2
+}

@@ -1,0 +1,14 @@
+// Routines, which the Release configuration builds: the variant that
+// TestFlight and the App Store have.
+#include "Base.xcconfig"
+
+ROUTINES_VARIANT = release
+ROUTINES_BUNDLE_IDENTIFIER = com.artisanalsoftware.Routines
+ROUTINES_DISPLAY_NAME = Routines
+
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+SWIFT_COMPILATION_MODE = wholemodule
+SWIFT_OPTIMIZATION_LEVEL = -O
+ENABLE_NS_ASSERTIONS = NO
+VALIDATE_PRODUCT = YES
+MTL_ENABLE_DEBUG_INFO = NO
