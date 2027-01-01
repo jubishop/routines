@@ -114,7 +114,9 @@ UI tests launch Routines Dev with an environment setting that only Dev reads:
 ## Run the Dev app
 
 Use a [muted Simulator of your own](ios-app/README.md#simulators-of-your-own)
-rather than one another checkout may have booted:
+rather than one another checkout may have booted. Add
+`--device-type "iPhone Duo"` to see a screen on its inner display, which a UI
+test opens with `XCUIDevice.shared.hinge?.angle = .pi`:
 
 ```sh
 udid=$(bin/new-simulator routines-dev)

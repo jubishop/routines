@@ -6,7 +6,8 @@ import Testing
 @testable import Routines
 
 // Every text color keeps a 4.5:1 contrast on everything the app puts text on, and on the system's
-// bordered buttons there, in light and dark mode. A UI test can't count on dark mode: a new iOS 27 Simulator ignores it until a restart.
+// bordered buttons there, in light and dark mode. A UI test can't count on dark mode: a new iOS 27
+// Simulator ignores it until a restart.
 @MainActor
 struct TextColorTests {
   private let texts: [String: Color] = ["muted": .muted, "accent": .accentColor]

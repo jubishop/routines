@@ -2,8 +2,9 @@
 
 import XCTest
 
-// An audit whose check threw, as when it ran out of time. XCTest's own error doesn't say which check
-// that was, and bin/check-ios reads the name here to tell whether a slow Mac explains the failure.
+// An audit whose check threw, as when it ran out of time. XCTest's own error doesn't say which
+// check that was, and bin/check-ios reads the name here to tell whether a slow Mac explains the
+// failure.
 struct AuditFailure: Error, CustomStringConvertible {
   let check: String
   let reason: String
@@ -30,11 +31,11 @@ extension XCUIApplication {
   // tests, and audits of one check each always did.
   //
   // It fails clipped text and Dynamic Type only when three runs of the check in a row each find an
-  // issue, and reports the last run's. Both checks lay the screen out at every text size, giving each
-  // a fixed moment, and can read text that a busy Mac hasn't laid out yet.
+  // issue, and reports the last run's. Both checks lay the screen out at every text size, giving
+  // each a fixed moment, and can read text that a busy Mac hasn't laid out yet.
   //
-  // Each issue it reports goes to the test's log and result with its element, since the failure names
-  // only the check, and the log of tests that run in parallel leaves out what they print.
+  // Each issue it reports goes to the test's log and result with its element, since the failure
+  // names only the check, and the log of tests that run in parallel leaves out what they print.
   @MainActor
   func performRoutinesAudit() throws {
     let checks: [XCUIAccessibilityAuditType] = [.hitRegion, .contrast, .textClipped, .dynamicType]
