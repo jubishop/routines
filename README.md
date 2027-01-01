@@ -6,10 +6,11 @@ each task as you go, so you can see what is done and what is left. When you
 want to do it again, you clear it and start over. Your routines stay on your
 phone, with no account or server. It is to be public on the App Store.
 
-There is no application yet.
+The app can't hold a routine yet.
 [jubishop/routines#1](https://github.com/jubishop/routines/issues/1) tracks the
-first version. The [product brief](docs/product-brief.md) says what it does,
-and the [architecture](docs/architecture.md) how it is to be built.
+first version. The [product brief](docs/product-brief.md) says what it is to do,
+the [architecture](docs/architecture.md) how it is built, and the
+[iOS app guide](docs/ios-app.md) how to run it. It needs iOS 27 and Xcode 27.
 
 ## Development
 
