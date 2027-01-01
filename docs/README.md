@@ -67,6 +67,6 @@ hand-written pages to bypass failed checks.
   and knowledge search policy.
 - [Development workflow](development-workflow.md): this project's setup,
   checks, versions, and deployment.
-- [Running Routines](running-routines.md): the Sentry records the app runs
-  on, and the DSN it is to compile in.
+- [Running Routines](running-routines.md): the Apple and Sentry records the app
+  runs on, its App Privacy answers, and the DSN it is to compile in.
 - [Git remotes](git-remotes.md): the primary remote and fresh-clone setup.
