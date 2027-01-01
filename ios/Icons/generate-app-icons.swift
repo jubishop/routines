@@ -26,7 +26,7 @@ private let iconSide = 1024
 private enum Drawing {
   static let lineWidth: CGFloat = 76
   static let radius: CGFloat = 290
-  // The loop's gap is at the top left, where its arrowhead stays clear of the checkmark even in
+  // The loop's gap is at the top and its arrowhead at the top left, clear of the checkmark even in
   // the smallest icon.
   static let loopStart: CGFloat = -1
   static let loopEnd: CGFloat = 4.1
