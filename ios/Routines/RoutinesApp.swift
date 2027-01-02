@@ -20,6 +20,7 @@ struct RoutinesApp: App {
       environment: ProcessInfo.processInfo.environment,
       variant: configuration.variant
     )
+    if !test.animates { UIView.turnAnimationsOff() }
     let folder = URL.applicationSupportDirectory.appending(path: "Database")
     do {
       try test.prepareDatabase(in: folder)

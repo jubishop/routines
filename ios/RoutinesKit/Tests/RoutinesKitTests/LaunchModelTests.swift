@@ -36,11 +36,11 @@ struct LaunchModelTests {
     try prepare("fresh")
     model.tryAgain()
 
-    guard case .ready(let database) = model.state else {
+    guard case .ready(let services) = model.state else {
       Issue.record("It didn't open a new database")
       return
     }
-    #expect(try database.writer.read { db in try Int.fetchOne(db, sql: "SELECT 1") } == 1)
+    #expect(try services.database.writer.read { db in try Int.fetchOne(db, sql: "SELECT 1") } == 1)
     #expect(lines.written.count == 1)
   }
 
@@ -50,8 +50,11 @@ struct LaunchModelTests {
     let file = directory.url.appending(path: AppDatabase.fileName)
     try Data("kept".utf8).write(to: file)
 
-    for data in ["fresh", "broken"] { try prepare(data, variant: .release) }
+    for data in ["fresh", "sample", "broken"] { try prepare(data, variant: .release) }
     #expect(try Data(contentsOf: file) == Data("kept".utf8))
+    let still = ["ROUTINES_ANIMATIONS": "0"]
+    #expect(TestLaunch(environment: still, variant: .release).animates)
+    #expect(!TestLaunch(environment: still, variant: .dev).animates)
 
     try prepare("fresh")
     #expect(!FileManager.default.fileExists(atPath: file.path(percentEncoded: false)))

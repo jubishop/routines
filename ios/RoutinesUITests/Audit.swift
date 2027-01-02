@@ -34,14 +34,29 @@ extension XCUIApplication {
   // issue, and reports the last run's. Both checks lay the screen out at every text size, giving
   // each a fixed moment, and can read text that a busy Mac hasn't laid out yet.
   //
+  // It passes over the Dynamic Type of the texts `pushedOff` names. The check enlarges the screen's
+  // text and fails any that it no longer finds, as when what is above pushes it off the screen. It
+  // calls such a text's sizes partially unsupported, and a fixed size unsupported, which fails even
+  // here.
+  //
   // Each issue it reports goes to the test's log and result with its element, since the failure
   // names only the check, and the log of tests that run in parallel leaves out what they print.
   @MainActor
-  func performRoutinesAudit() throws {
+  func performRoutinesAudit(pushedOff: Set<String> = []) throws {
     let checks: [XCUIAccessibilityAuditType] = [.hitRegion, .contrast, .textClipped, .dynamicType]
+    let passesOver = { @MainActor (issue: XCUIAccessibilityAuditIssue) -> Bool in
+      guard issue.auditType == .dynamicType, let element = issue.element else { return false }
+      return pushedOff.contains(element.label)
+        && issue.compactDescription.contains("partially unsupported")
+    }
     for check in checks {
-      if check == .textClipped || check == .dynamicType, try !keepsFailing(check) { continue }
+      if check == .textClipped || check == .dynamicType,
+        try !keepsFailing(check, passingOver: passesOver)
+      {
+        continue
+      }
       try run(check) { issue in
+        if passesOver(issue) { return true }
         self.report(issue)
         return false
       }
@@ -61,13 +76,16 @@ extension XCUIApplication {
     }
   }
 
-  // Whether two runs of a check each find an issue.
+  // Whether two runs of a check each find an issue that it doesn't pass over.
   @MainActor
-  private func keepsFailing(_ check: XCUIAccessibilityAuditType) throws -> Bool {
+  private func keepsFailing(
+    _ check: XCUIAccessibilityAuditType,
+    passingOver passesOver: @escaping @MainActor (XCUIAccessibilityAuditIssue) -> Bool
+  ) throws -> Bool {
     for _ in 0..<2 {
       var fails = false
-      try run(check) { _ in
-        fails = true
+      try run(check) { issue in
+        if !passesOver(issue) { fails = true }
         return true
       }
       if !fails { return false }
