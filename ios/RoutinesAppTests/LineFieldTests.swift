@@ -1,12 +1,14 @@
 // Copyright Justin Bishop, 2027
 
+import RoutinesKit
 import SwiftUI
 import Testing
 import UIKit
 
 @testable import Routines
 
-// Typing in the field that UIKit shows, whose keys a test can send faster than SwiftUI updates.
+// Typing in the fields that UIKit shows. A test sends each key before the app can do anything else, as
+// keys come that were pressed while it was busy.
 @MainActor @Suite(.serialized, .timeLimit(.minutes(5)))
 struct LineFieldTests {
   @Observable final class Typed {
@@ -26,6 +28,49 @@ struct LineFieldTests {
     }
   }
 
+  // Runs `body` with a view on screen.
+  private func show(
+    _ view: some View,
+    size: CGSize? = nil,
+    _ body: (UIWindow) throws -> Void
+  ) async throws {
+    let scenes = UIApplication.shared.connectedScenes
+    let window = UIWindow(
+      windowScene: try #require(scenes.compactMap { $0 as? UIWindowScene }.first)
+    )
+    if let size { window.frame.size = size }
+    let controller = Controller(rootView: view)
+    window.rootViewController = controller
+    window.makeKeyAndVisible()
+    defer { window.isHidden = true }
+    for await _ in controller.appeared.stream {}
+    try body(window)
+  }
+
+  // The fields in a view, from the top.
+  private func fields(in view: UIView) -> [UITextView] {
+    func all(in view: UIView) -> [UITextView] {
+      (view as? UITextView).map { [$0] } ?? view.subviews.flatMap(all)
+    }
+    return all(in: view)
+      .sorted { one, two in
+        one.convert(one.bounds, to: nil).minY < two.convert(two.bounds, to: nil).minY
+      }
+  }
+
+  // Types in `field`, then in whichever field has the cursor as each key comes.
+  private func type(_ keys: String, from field: UITextView?, in window: UIWindow) throws {
+    let field = try #require(field)
+    #expect(field.becomeFirstResponder())
+    for key in keys {
+      fields(in: window).first { $0.isFirstResponder }?.insertText(String(key))
+    }
+  }
+
+  private func isTyping(in window: UIWindow) -> Bool {
+    fields(in: window).contains { $0.isFirstResponder }
+  }
+
   // Runs `body` with the field on screen.
   private func type(
     from text: String = "",
@@ -34,24 +79,24 @@ struct LineFieldTests {
   ) async throws -> Typed {
     let typed = Typed()
     typed.text = text
-    let scenes = UIApplication.shared.connectedScenes
-    let window = UIWindow(
-      windowScene: try #require(scenes.compactMap { $0 as? UIWindowScene }.first)
-    )
-    let controller = Controller(rootView: Screen(typed: typed, keepsText: keepsText))
-    window.rootViewController = controller
-    window.isHidden = false
-    defer { window.isHidden = true }
-    for await _ in controller.appeared.stream {}
-    let field = try #require(textView(in: window))
-    #expect(field.becomeFirstResponder())
-    body(field)
-    #expect(field.text == typed.text)
+    try await show(Screen(typed: typed, keepsText: keepsText)) { window in
+      let field = try #require(fields(in: window).first)
+      #expect(field.becomeFirstResponder())
+      body(field)
+      #expect(field.text == typed.text)
+    }
     return typed
   }
 
-  private func textView(in view: UIView) -> UITextView? {
-    (view as? UITextView) ?? view.subviews.lazy.compactMap(textView).first
+  // Runs `body` with the editor of a new routine.
+  private func edit(_ body: (RoutineEditorModel) async throws -> Void) async throws {
+    let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    let routines = RoutinesModel(
+      services: Services(database: try AppDatabase(directory: directory), reporter: NoReports())
+    )
+    routines.add()
+    try await body(try #require(routines.editor))
+    try FileManager.default.removeItem(at: directory)
   }
 
   @Test func keepsLettersTypedRightAfterReturn() async throws {
@@ -72,11 +117,66 @@ struct LineFieldTests {
     #expect(typed.text == "Socks")
   }
 
+  @Test func returnKeepsTextThatIsSelected() async throws {
+    let typed = try await type(from: "Wool socks", keepsText: true) { field in
+      field.selectedRange = NSRange(location: 0, length: 4)
+      field.insertText("\n")
+      field.selectAll(nil)
+      field.insertText("\n")
+    }
+    #expect(typed.lines == [["Wool socks"], ["Wool socks"]])
+    #expect(typed.text == "Wool socks")
+  }
+
   @Test func takesEachLineOfAPastedList() async throws {
     let typed = try await type { field in field.insertText("Socks\nHat\n\nTent") }
     #expect(typed.lines == [["Socks", "Hat", "", "Tent"]])
     #expect(typed.text.isEmpty)
   }
+
+  // MARK: The editor
+
+  // At the largest text size on its side, little of the list fits on the screen.
+  @Test(arguments: [
+    (DynamicTypeSize.large, nil), (.accessibility5, CGSize(width: 874, height: 402)),
+  ])
+  func nextLetterFollowsTheCursor(typeSize: DynamicTypeSize, size: CGSize?) async throws {
+    let name = "A week of camping by the lake with everyone"
+    let group = "Warm clothes for the evenings by the fire"
+    try await edit { editor in
+      try await show(RoutineEditorView(model: editor).dynamicTypeSize(typeSize), size: size) {
+        window in
+        try type("\(name)\nMap\nTe", from: fields(in: window).first, in: window)
+        #expect(editor.name == name)
+        #expect(editor.rows.map(\.name) == ["Map"])
+        #expect(editor[.step] == "Te")
+
+        // Return in an empty field ends the typing.
+        try type("\(group)\nSocks\n\nHat", from: fields(in: window).last, in: window)
+        #expect(editor[.group].isEmpty)
+        #expect(editor.rows.map(\.name) == ["Map", group, "Socks", group])
+        let clothes = try #require(editor.groups.first)
+        #expect(editor[.task(in: clothes.id)].isEmpty)
+        #expect(!isTyping(in: window))
+      }
+    }
+  }
+
+  // The cursor can't go to a field that is too far down to be on the screen.
+  @Test func returnInTheNameEndsTypingOnceThereAreSteps() async throws {
+    try await edit { editor in
+      editor.add((1...40).map { "Task \($0)" }, at: .step)
+      try await show(RoutineEditorView(model: editor)) { window in
+        try type("Trip\nHat", from: fields(in: window).first, in: window)
+        #expect(editor.name == "Trip")
+        #expect(!isTyping(in: window))
+      }
+    }
+  }
+}
+
+private struct NoReports: FailureReporter {
+  func report(_ failure: AppFailure, _ error: any Error) {}
 }
 
 // Says when it has finished appearing, since UIKit logs a fault when a window hides before then.

@@ -14,8 +14,7 @@ struct LineField: View {
   // Takes the whole text at Return, or each line of text with line breaks that is pasted, and returns
   // what the field keeps.
   let enter: ([String]) -> String
-  // The text before its last change.
-  @State private var last: String
+  @State private var typing: Typing
   @Environment(\.dynamicTypeSize) private var typeSize
 
   init(
@@ -28,34 +27,60 @@ struct LineField: View {
     self.prompt = prompt ?? title
     _text = text
     self.enter = enter
-    _last = State(initialValue: text.wrappedValue)
+    _typing = State(initialValue: Typing(text: text, enter: enter))
   }
 
   var body: some View {
-    TextField(title, text: $text, prompt: Text(prompt).foregroundStyle(.muted), axis: .vertical)
-      // Once it has text, VoiceOver would read only that.
-      .accessibilityLabel(title)
-      // This comes with the key itself. `onChange` comes later, when changing the text would mix up the
-      // letters typed since. Every field hears of every other, and knows its own changes by the text.
-      .onReceive(
-        NotificationCenter.default.publisher(for: UITextView.textDidChangeNotification)
-      ) { change in
-        guard let field = change.object as? UITextView, field.text == text else { return }
-        takeLines(from: field)
-      }
-      // A field that was typed in can stay as tall as it was at a larger text size, unless it is a new
-      // one.
-      .id(typeSize)
+    typing.text = $text
+    typing.enter = enter
+    return TextField(
+      title,
+      text: $text,
+      prompt: Text(prompt).foregroundStyle(.muted),
+      axis: .vertical
+    )
+    // Once it has text, VoiceOver would read only that.
+    .accessibilityLabel(title)
+    // A field that was typed in can stay as tall as it was at a larger text size, unless it is a new
+    // one.
+    .id(typeSize)
+  }
+}
+
+// Takes the lines out of a field as the keys are pressed. `onChange` comes later, when changing the
+// text would mix up the letters typed since. `onReceive` comes in time, but until it ends, SwiftUI
+// can't add a field and move the cursor to it.
+private final class Typing {
+  var text: Binding<String>
+  var enter: ([String]) -> String
+  // The text before its last change.
+  private var last: String
+
+  init(text: Binding<String>, enter: @escaping ([String]) -> String) {
+    self.text = text
+    self.enter = enter
+    last = text.wrappedValue
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(textDidChange),
+      name: UITextView.textDidChangeNotification,
+      object: nil
+    )
   }
 
-  private func takeLines(from field: UITextView) {
+  // Every field hears of every other, and knows its own changes by the text.
+  @objc private func textDidChange(_ change: Notification) {
+    guard let field = change.object as? UITextView, field.text == text.wrappedValue else { return }
     let lines = field.text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
     guard lines.count > 1 else {
       last = field.text
       return
     }
-    // Return can come in the middle of the text, such as after a correction there.
-    let isReturn = lines.joined() == last
+    // Return can come in the middle of the text, such as after a correction there, or in place of a
+    // part that is selected, which stays.
+    let isReturn =
+      lines.count == 2 && last.hasPrefix(lines[0])
+      && last.dropFirst(lines[0].count).hasSuffix(lines[1])
     let kept = enter(isReturn ? [last] : lines.map(String.init))
     guard let all = field.textRange(from: field.beginningOfDocument, to: field.endOfDocument)
     else { return }
@@ -63,5 +88,8 @@ struct LineField: View {
     // enter the lines again.
     field.replace(all, withText: kept)
     field.undoManager?.removeAllActions()
+    // Moves the cursor now if `enter` sends it to another field. SwiftUI would do that soon after, and
+    // a letter that is already waiting would still go to this one.
+    field.window?.layoutIfNeeded()
   }
 }

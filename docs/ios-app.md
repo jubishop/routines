@@ -101,6 +101,11 @@ These held on iOS 27 on 2027-01-01, in UI tests in the Simulator:
   `LineField` takes it out as the key is pressed, since by the time `onChange`
   runs, more letters may have been typed, and changing the text then mixes them
   up.
+- **Return that moves the cursor:** SwiftUI moves it only after the letters that
+  are already waiting, as when someone types fast while the app is busy, so those
+  go to the field before. `LineField` therefore lays the window out at once, which
+  moves it. That can't add a new group's field from within `onReceive`, and
+  clearing the focus is late even so, so typing ends with `endEditing()`.
 - **The keyboard:** a field that moves down as it adds steps goes behind it, so
   each scrolls itself back into view, and the last one for tasks brings Add Group
   with it.

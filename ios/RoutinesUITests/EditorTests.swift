@@ -20,12 +20,8 @@ final class EditorTests: XCTestCase {
     XCTAssertFalse(editor.buttons["Save"].isEnabled)
     // Return goes on to the next field or task, and the keyboard stays. A new group's own field comes
     // after its name.
-    app.typeText("Camping Trip\n")
-    app.waitForCursor(in: "Add Task")
-    app.typeText("Load the car\nCheck the weather\nHat\n")
-    app.type("Clothes\n", in: "Add Group")
-    app.waitForCursor(in: "Add Task to Clothes")
-    app.typeText("Socks\nJacket\n")
+    app.typeText("Camping Trip\nLoad the car\nCheck the weather\nHat\n")
+    app.type("Clothes\nSocks\nJacket\n", in: "Add Group")
     XCTAssertTrue(app.step("Jacket").waitForExistence(timeout: 10))
     XCTAssertEqual(
       app.steps,
@@ -66,14 +62,12 @@ final class EditorTests: XCTestCase {
     app.navigationBars["Routines"].buttons["New Routine"].tap()
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
     app.typeText("Camping Trip\n")
-    app.waitForCursor(in: "Add Task")
     let keyboard = app.keyboards.firstMatch.frame.minY
     for index in 1...12 { app.typeText("Task \(index)\n") }
     XCTAssertTrue(app.step("Task 12").waitForExistence(timeout: 10))
     XCTAssertLessThanOrEqual(app.field("Add Group").frame.maxY, keyboard)
 
     app.type("Clothes\n", in: "Add Group")
-    app.waitForCursor(in: "Add Task to Clothes")
     for index in 1...12 { app.typeText("Shirt \(index)\n") }
     XCTAssertTrue(app.step("Shirt 12").waitForExistence(timeout: 10))
     let field = app.field("Add Task to Clothes")

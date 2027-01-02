@@ -47,7 +47,8 @@ struct RoutineEditorView: View {
   private var nameSection: some View {
     Section {
       LineField("Name", text: $model.name) { lines in
-        focus = model.purpose == .add ? .entry(.step) : nil
+        // Once there are steps, the field that adds them can be too far down to take the cursor.
+        moveCursor(to: model.steps.isEmpty ? .step : nil)
         return lines.joined(separator: " ")
       }
       .font(.title3)
@@ -82,7 +83,7 @@ struct RoutineEditorView: View {
     _ scroll: ScrollViewProxy,
     indent: CGFloat = 0
   ) -> some View {
-    EntryField(title: title, entry: entry, model: model) { focus = $0.map { .entry($0) } }
+    EntryField(title: title, entry: entry, model: model) { moveCursor(to: $0) }
       .focused($focus, equals: .entry(entry))
       .padding(.leading, indent)
       // Text that wraps would grow beneath the keyboard.
@@ -100,6 +101,12 @@ struct RoutineEditorView: View {
       // The list ignores these unless they come last. The steps are as far apart.
       .listRowInsets(.vertical, 4)
       .id(entry)
+  }
+
+  // Moves the cursor to a field, or ends typing. Without a focus, SwiftUI would end it only after the
+  // letters that are already waiting.
+  private func moveCursor(to entry: RoutineEditorModel.Entry?) {
+    if let entry { focus = .entry(entry) } else { endEditing() }
   }
 
   // Scrolls to the field being typed in, and for the last one for tasks to Add Group beneath it.
