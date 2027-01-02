@@ -291,8 +291,8 @@ with [`bin/new-simulator`](#simulators-of-your-own), which is muted too.
 When tests fail only because something stopped their runner, as quitting
 Xcode's Simulator app does, or because a Simulator didn't launch it, the check
 runs those once more, says so, and passes if they pass. It does the same for a
-UI test that only a starved Mac made late, in its app's launch, a query, or an
-[accessibility audit](#accessibility-audits), and for one that
+UI test that only a starved Mac made late, in its app's launch or end, a query, or
+an [accessibility audit](#accessibility-audits), and for one that
 [VoiceOver](#voiceover-tests) didn't answer or failed to double tap in. Any other
 failure fails the check.
 
@@ -308,7 +308,9 @@ leaves the rest for a check that runs them.
 
 Each step's output goes only to the log that the check names as the step starts.
 Every 10 minutes in which that log grew, the check prints that the step is still
-running, with about how many tests have finished.
+running and, if more tests have finished since it last did, about how many have.
+xcodebuild names the tests that it runs in parallel only once the last one ends,
+so until then, as during UI tests, a line without a count is no sign of a hang.
 
 When the check stops a test run itself, at its time limit or after 15 minutes
 without output, that takes over half a minute, since Xcode first finishes the
