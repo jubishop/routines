@@ -62,9 +62,11 @@ struct LineFieldTests {
   private func type(_ keys: String, from field: UITextView?, in window: UIWindow) throws {
     let field = try #require(field)
     #expect(field.becomeFirstResponder())
-    for key in keys {
-      fields(in: window).first { $0.isFirstResponder }?.insertText(String(key))
-    }
+    for key in keys { press(String(key), in: window) }
+  }
+
+  private func press(_ key: String, in window: UIWindow) {
+    fields(in: window).first { $0.isFirstResponder }?.insertText(key)
   }
 
   private func isTyping(in window: UIWindow) -> Bool {
@@ -162,7 +164,30 @@ struct LineFieldTests {
     }
   }
 
-  // The cursor can't go to a field that is too far down to be on the screen.
+  // The list makes only the fields near the screen, so it has to scroll to one further down. Past a
+  // name that fills the screen, the typing can end instead, but never goes on in the name.
+  @Test func nextLetterFollowsTheCursorOffTheScreen() async throws {
+    try await edit { editor in
+      try await show(RoutineEditorView(model: editor)) { window in
+        #expect(try #require(fields(in: window).last).becomeFirstResponder())
+        press((1...20).map { "Group \($0)" }.joined(separator: "\n"), in: window)
+        press("T", in: window)
+        #expect(editor.groups.count == 20)
+        let last = try #require(editor.groups.last)
+        #expect(editor[.task(in: last.id)] == "T")
+      }
+    }
+    try await edit { editor in
+      let view = RoutineEditorView(model: editor).dynamicTypeSize(.accessibility5)
+      try await show(view, size: CGSize(width: 874, height: 402)) { window in
+        let name = Array(repeating: "A week by the lake", count: 8).joined(separator: " ")
+        try type("\(name)\nT", from: fields(in: window).first, in: window)
+        #expect(editor.name == name)
+      }
+    }
+  }
+
+  // Someone who changes the name of a routine with steps is done with that.
   @Test func returnInTheNameEndsTypingOnceThereAreSteps() async throws {
     try await edit { editor in
       editor.add((1...40).map { "Task \($0)" }, at: .step)

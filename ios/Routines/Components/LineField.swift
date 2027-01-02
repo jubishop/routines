@@ -14,6 +14,8 @@ struct LineField: View {
   // Takes the whole text at Return, or each line of text with line breaks that is pasted, and returns
   // what the field keeps.
   let enter: ([String]) -> String
+  // Scrolls to the other field that `enter` sent the cursor to, or returns false if there is none.
+  let reveal: () -> Bool
   @State private var typing: Typing
   @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -21,11 +23,13 @@ struct LineField: View {
     _ title: String,
     prompt: String? = nil,
     text: Binding<String>,
+    reveal: @escaping () -> Bool = { false },
     enter: @escaping ([String]) -> String
   ) {
     self.title = title
     self.prompt = prompt ?? title
     _text = text
+    self.reveal = reveal
     self.enter = enter
     _typing = State(initialValue: Typing(text: text, enter: enter))
   }
@@ -33,6 +37,7 @@ struct LineField: View {
   var body: some View {
     typing.text = $text
     typing.enter = enter
+    typing.reveal = reveal
     return TextField(
       title,
       text: $text,
@@ -53,6 +58,7 @@ struct LineField: View {
 private final class Typing {
   var text: Binding<String>
   var enter: ([String]) -> String
+  var reveal: () -> Bool = { false }
   // The text before its last change.
   private var last: String
 
@@ -90,6 +96,13 @@ private final class Typing {
     field.undoManager?.removeAllActions()
     // Moves the cursor now if `enter` sends it to another field. SwiftUI would do that soon after, and
     // a letter that is already waiting would still go to this one.
-    field.window?.layoutIfNeeded()
+    let window = field.window
+    window?.layoutIfNeeded()
+    // A list makes only the fields near the screen, and the cursor can't go to one it hasn't made.
+    guard field.isFirstResponder, reveal() else { return }
+    window?.layoutIfNeeded()
+    // If it still can't, such as past a name that fills the screen, the next letter is better off
+    // nowhere than here.
+    if field.isFirstResponder { field.resignFirstResponder() }
   }
 }

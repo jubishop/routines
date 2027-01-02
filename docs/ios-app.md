@@ -106,6 +106,11 @@ These held on iOS 27 on 2027-01-01, in UI tests in the Simulator:
   go to the field before. `LineField` therefore lays the window out at once, which
   moves it. That can't add a new group's field from within `onReceive`, and
   clearing the focus is late even so, so typing ends with `endEditing()`.
+- **Moving the cursor off the screen:** a list makes only the fields near the
+  screen, and SwiftUI drops a move to one that it hasn't made, such as the field of
+  the last of several pasted groups. So `LineField` then has the editor scroll there
+  and lays the window out again. Past a name that fills the screen, even that can
+  fail, so typing ends rather than go on in the wrong field.
 - **The keyboard:** a field that moves down as it adds steps goes behind it, so
   each scrolls itself back into view, and the last one for tasks brings Add Group
   with it.

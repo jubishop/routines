@@ -14,6 +14,8 @@ struct RoutineEditorView: View {
   @Bindable var model: RoutineEditorModel
   @Environment(\.dismiss) private var dismiss
   @FocusState private var focus: Field?
+  // The other field that Return last sent the cursor to, or nil when it stayed.
+  @State private var next: RoutineEditorModel.Entry?
   @State private var hasAppeared = false
   @State private var asksToDiscard = false
 
@@ -21,7 +23,7 @@ struct RoutineEditorView: View {
     NavigationStack {
       ScrollViewReader { scroll in
         List {
-          nameSection
+          nameSection(scroll)
           stepsSection(scroll)
         }
         .listStyle(.insetGrouped)
@@ -44,10 +46,11 @@ struct RoutineEditorView: View {
     }
   }
 
-  private var nameSection: some View {
+  private func nameSection(_ scroll: ScrollViewProxy) -> some View {
     Section {
-      LineField("Name", text: $model.name) { lines in
-        // Once there are steps, the field that adds them can be too far down to take the cursor.
+      LineField("Name", text: $model.name, reveal: { revealNext(scroll) }) { lines in
+        // Once there are steps, someone who changes the name is done, and the field that adds steps
+        // can be far down.
         moveCursor(to: model.steps.isEmpty ? .step : nil)
         return lines.joined(separator: " ")
       }
@@ -83,30 +86,44 @@ struct RoutineEditorView: View {
     _ scroll: ScrollViewProxy,
     indent: CGFloat = 0
   ) -> some View {
-    EntryField(title: title, entry: entry, model: model) { moveCursor(to: $0) }
-      .focused($focus, equals: .entry(entry))
-      .padding(.leading, indent)
-      // Text that wraps would grow beneath the keyboard.
-      .onGeometryChange(for: CGFloat.self, of: \.size.height) { _ in
-        keepAboveKeyboard(entry, scroll)
-      }
-      // So would a field that Return moves down, once the list has the step it left above.
-      .onChange(of: model.rows.count) { keepAboveKeyboard(entry, scroll) }
-      // iOS itself scrolls no further than the field.
-      .onReceive(
-        NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)
-      ) { _ in
-        withAnimation { keepAboveKeyboard(entry, scroll) }
-      }
-      // The list ignores these unless they come last. The steps are as far apart.
-      .listRowInsets(.vertical, 4)
-      .id(entry)
+    EntryField(
+      title: title,
+      entry: entry,
+      model: model,
+      next: { moveCursor(to: $0) },
+      reveal: { revealNext(scroll) }
+    )
+    .focused($focus, equals: .entry(entry))
+    .padding(.leading, indent)
+    // Text that wraps would grow beneath the keyboard.
+    .onGeometryChange(for: CGFloat.self, of: \.size.height) { _ in
+      keepAboveKeyboard(entry, scroll)
+    }
+    // So would a field that Return moves down, once the list has the step it left above.
+    .onChange(of: model.rows.count) { keepAboveKeyboard(entry, scroll) }
+    // iOS itself scrolls no further than the field.
+    .onReceive(
+      NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)
+    ) { _ in
+      withAnimation { keepAboveKeyboard(entry, scroll) }
+    }
+    // The list ignores these unless they come last. The steps are as far apart.
+    .listRowInsets(.vertical, 4)
+    .id(entry)
   }
 
   // Moves the cursor to a field, or ends typing. Without a focus, SwiftUI would end it only after the
   // letters that are already waiting.
   private func moveCursor(to entry: RoutineEditorModel.Entry?) {
-    if let entry { focus = .entry(entry) } else { endEditing() }
+    guard let entry else { return endEditing() }
+    next = focus == .entry(entry) ? nil : entry
+    focus = .entry(entry)
+  }
+
+  private func revealNext(_ scroll: ScrollViewProxy) -> Bool {
+    guard let next else { return false }
+    scroll.scrollTo(next)
+    return true
   }
 
   // Scrolls to the field being typed in, and for the last one for tasks to Add Group beneath it.

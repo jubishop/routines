@@ -10,6 +10,8 @@ struct EntryField: View {
   @Bindable var model: RoutineEditorModel
   // Where to type next, or nil to stop.
   let next: (RoutineEditorModel.Entry?) -> Void
+  // Scrolls there, or returns false if that is this field.
+  let reveal: () -> Bool
 
   var body: some View {
     HStack(spacing: 12) {
@@ -22,7 +24,8 @@ struct EntryField: View {
       LineField(
         title,
         prompt: entry == .group ? "Add Group" : "Add Task",
-        text: $model[entry]
+        text: $model[entry],
+        reveal: reveal
       ) { lines in
         next(model.add(lines, at: entry))
         return ""
