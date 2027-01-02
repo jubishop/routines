@@ -42,6 +42,15 @@ extension XCUIApplication {
     typeText(text)
   }
 
+  // Waits for Return to move the cursor to a field, which takes a moment. XCTest types faster than
+  // anyone, and its next letter could still go to the field before.
+  @MainActor
+  func waitForCursor(in title: String) {
+    let field = descendants(matching: .any)
+      .matching(NSPredicate(format: "label == %@ AND hasKeyboardFocus == YES", title)).firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 10))
+  }
+
   // MARK: The editor
 
   // What the editor shows of each step and each task in a group, in order, such as
