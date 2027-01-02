@@ -106,6 +106,10 @@ the layout, variants, and commands.
   [how to open it](../docs/ios-app.md#run-the-dev-app).
 - **Messages:** use `MessageView` in place of `ContentUnavailableView`, which
   clips large text.
+- **Text fields:** use `LineField` for a name, which wraps long text and takes
+  Return, and call `endEditing()` to end editing. See
+  [the editor](../docs/ios-app.md#the-editor) before changing a list that is
+  typed in or reordered.
 - **Dark mode:** a new iOS 27 Simulator ignores a switch to it until it
   restarts, so the audits check light mode. `TextColorTests` checks both, so add
   each new text color or background to it.

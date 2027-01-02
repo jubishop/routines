@@ -12,8 +12,8 @@ runs from the repository root on the command line, without opening Xcode. It
 needs macOS 27 with Xcode 27 or later and an iOS 27 Simulator runtime, which
 `xcodebuild -downloadPlatform iOS` installs.
 
-So far the app opens its database and shows an empty list. RoutinesKit can store
-routines and work through runs of them, but no screen uses that yet.
+So far a person can make, edit, and delete routines. RoutinesKit can also work
+through runs of them, but no screen does that yet.
 [jubishop/routines#1](https://github.com/jubishop/routines/issues/1) tracks the
 rest.
 
@@ -73,6 +73,50 @@ and iOS rounds the corners. `ROUTINES_APP_ICON` in each variant's `.xcconfig`
 file picks the variant's icon. The drawing isn't an SF Symbol, since Apple's SF
 Symbols license excludes app icons.
 
+## Screens
+
+`RoutinesView` lists the routines, or says what one is when there are none.
+`RoutinesModel` follows the database, so each `RoutineRow` always shows
+[where its routine stands](architecture.md#screens). Until the run screen exists,
+tapping a routine opens its editor. Swiping or holding a row also offers that,
+and deleting the routine, which asks first.
+
+### The editor
+
+`RoutineEditorView` is a sheet that keeps its changes in `RoutineEditorModel`
+until the person saves them. It lists `StepRow`s, a flat form of the steps in
+which a group is a row for its name, one for each task, and one for its end,
+which shows the field that adds to the group. So what a task is dropped between
+says which group it joins, if any. A tap on a row opens the task's or group's own
+screen.
+
+These held on iOS 27 on 2027-01-01, in UI tests in the Simulator:
+
+- **No edit mode:** it makes VoiceOver read each row as its remove button, such as
+  "Remove, Socks". A long press drags a row without it, and its VoiceOver actions
+  move it.
+- **Dropping at a group's end:** `moveDisabled()` on that row also refuses what is
+  dropped just before it. So the model ignores a move of the row instead.
+- **Return in a field that wraps:** it arrives as a line break in the text.
+  `LineField` takes it out as the key is pressed, since by the time `onChange`
+  runs, more letters may have been typed, and changing the text then mixes them
+  up.
+- **Return that moves the cursor:** SwiftUI moves it only after the letters that
+  are already waiting, as when someone types fast while the app is busy, so those
+  go to the field before. `LineField` therefore lays the window out at once, which
+  moves it. That can't add a new group's field from within `onReceive`, and
+  clearing the focus is late even so, so typing ends with `endEditing()`. SwiftUI
+  learns as late that a tap moved the cursor, so the editor goes by the field that
+  Return was pressed in, not by its focus.
+- **Moving the cursor off the screen:** a list makes only the fields near the
+  screen, and SwiftUI drops a move to one that it hasn't made, such as the field of
+  the last of several pasted groups. So `LineField` then has the editor scroll there
+  and lays the window out again. Past a name that fills the screen, even that can
+  fail, so typing ends rather than go on in the wrong field.
+- **The keyboard:** a field that moves down as it adds steps goes behind it, so
+  each scrolls itself back into view, and the last one for tasks brings Add Group
+  with it.
+
 ## Local database
 
 RoutinesKit's `AppDatabase` opens a GRDB `DatabaseQueue` at
@@ -128,12 +172,14 @@ In the Simulator, name the target and suite with `-only-testing`; see
 bin/test-ios -only-testing:RoutinesUITests/LaunchTests
 ```
 
-UI tests launch Routines Dev with an environment setting that only Dev reads:
+UI tests launch Routines Dev with environment settings that only Dev reads:
 
 | Setting | Effect |
 | --- | --- |
 | `ROUTINES_DATA=fresh` | Starts from no database, as at first launch |
+| `ROUTINES_DATA=sample` | Starts from made-up routines, one in each state that the list shows |
 | `ROUTINES_DATA=broken` | Starts from a file that isn't a database, which can't be opened |
+| `ROUTINES_ANIMATIONS=0` | Keeps UIKit's animations off, as [Pantry Dates explains](https://github.com/jubishop/pantrydates/blob/main/docs/ios-app.md#animations-in-ui-tests), and since a tap on a button that is still moving can miss it |
 
 ## Run the Dev app
 

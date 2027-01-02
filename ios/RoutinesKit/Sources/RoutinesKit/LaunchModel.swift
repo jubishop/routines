@@ -7,7 +7,7 @@ import Observation
 @Observable
 public final class LaunchModel {
   public enum State {
-    case ready(AppDatabase)
+    case ready(Services)
     case failed(Problem)
   }
 
@@ -40,7 +40,7 @@ public final class LaunchModel {
     reporter: any FailureReporter
   ) -> State {
     do {
-      return .ready(try openDatabase())
+      return .ready(Services(database: try openDatabase(), reporter: reporter))
     } catch {
       reporter.report(.launch, error)
       return .failed(

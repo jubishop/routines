@@ -51,6 +51,20 @@ agent's, from 2027-01-01:
 - **Nothing to do:** a run of a routine with no tasks is finished as it starts.
 - **Deleting a routine** deletes all its runs, even one in progress.
 
+## Screens
+
+These are the agent's, from 2027-01-01:
+
+- **The list's order:** routines in progress come first, and each part goes by
+  name.
+- **Where a routine stands:** "In progress, 3 of 14 done, 1 skipped", with skipped
+  tasks counted apart from done ones, as the run screen's mockup does, then
+  "Finished" until the person clears the run. After that, "Last done 5 weeks ago"
+  gives the age in the largest unit that it is at least two of.
+- **Nothing is kept until Save** in the editor, and closing it with changes asks
+  first. Saving also adds what its fields still hold.
+- **Deleting a group** that holds tasks asks whether they go too.
+
 ## Clip art
 
 Routine pictures come from Project Starter's [`clip-art`](clip-art/README.md)
