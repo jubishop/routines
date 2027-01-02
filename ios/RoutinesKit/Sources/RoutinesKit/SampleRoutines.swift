@@ -42,8 +42,9 @@ enum SampleRoutines {
     let dishes = try add("Dishwasher", [task("Empty it"), task("Clean the filter")])
     _ = try run(dishes, at: now, done: 2)
     let piano = try add("Piano Practice", [group("Scales", "C major", "D minor"), task("A song")])
-    let fiveWeeks = try run(piano, at: now.addingTimeInterval(-35 * 24 * 60 * 60), done: 3)
-    try database.clear(fiveWeeks, at: now)
+    // By the calendar, since the clocks can have changed in between.
+    let fiveWeeksAgo = Calendar.current.date(byAdding: .day, value: -35, to: now) ?? now
+    try database.clear(try run(piano, at: fiveWeeksAgo, done: 3), at: now)
     _ = try add("Spring Cleaning", [task("Dust", note: "Top to bottom"), task("Mop")])
   }
 }

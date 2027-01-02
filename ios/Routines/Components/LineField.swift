@@ -38,6 +38,8 @@ struct LineField: View {
     typing.text = $text
     typing.enter = enter
     typing.reveal = reveal
+    // The app can change the text too, as a save that fails does.
+    typing.last = text
     return TextField(
       title,
       text: $text,
@@ -60,7 +62,7 @@ private final class Typing {
   var enter: ([String]) -> String
   var reveal: () -> Bool = { false }
   // The text before its last change.
-  private var last: String
+  var last: String
 
   init(text: Binding<String>, enter: @escaping ([String]) -> String) {
     self.text = text

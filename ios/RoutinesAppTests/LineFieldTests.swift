@@ -136,6 +136,20 @@ struct LineFieldTests {
     #expect(typed.text.isEmpty)
   }
 
+  // As a save that fails does, once it has added what the fields held.
+  @Test func returnEntersNothingInAFieldTheAppEmptied() async throws {
+    let typed = Typed()
+    try await show(Screen(typed: typed, keepsText: false)) { window in
+      try type("Socks", from: fields(in: window).first, in: window)
+      window.layoutIfNeeded()
+      typed.text = ""
+      window.layoutIfNeeded()
+      #expect(fields(in: window).first?.text.isEmpty == true)
+      press("\n", in: window)
+    }
+    #expect(typed.lines == [[""]])
+  }
+
   // MARK: The editor
 
   // At the largest text size on its side, little of the list fits on the screen.
@@ -160,6 +174,21 @@ struct LineFieldTests {
         let clothes = try #require(editor.groups.first)
         #expect(editor[.task(in: clothes.id)].isEmpty)
         #expect(!isTyping(in: window))
+      }
+    }
+  }
+
+  // SwiftUI learns that a tap moved the cursor only after the letters that are already waiting.
+  @Test func nextLetterStaysInAFieldJustTapped() async throws {
+    try await edit { editor in
+      try await show(RoutineEditorView(model: editor)) { window in
+        try type("Clothes\nSocks", from: fields(in: window).last, in: window)
+        let clothes = try #require(editor.groups.first)
+        #expect(editor[.task(in: clothes.id)] == "Socks")
+
+        try type("Map\nT", from: fields(in: window).dropLast().last, in: window)
+        #expect(editor.rows.map(\.name) == ["Clothes", "Clothes", "Map"])
+        #expect(editor[.step] == "T")
       }
     }
   }

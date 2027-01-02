@@ -105,7 +105,9 @@ These held on iOS 27 on 2027-01-01, in UI tests in the Simulator:
   are already waiting, as when someone types fast while the app is busy, so those
   go to the field before. `LineField` therefore lays the window out at once, which
   moves it. That can't add a new group's field from within `onReceive`, and
-  clearing the focus is late even so, so typing ends with `endEditing()`.
+  clearing the focus is late even so, so typing ends with `endEditing()`. SwiftUI
+  learns as late that a tap moved the cursor, so the editor goes by the field that
+  Return was pressed in, not by its focus.
 - **Moving the cursor off the screen:** a list makes only the fields near the
   screen, and SwiftUI drops a move to one that it hasn't made, such as the field of
   the last of several pasted groups. So `LineField` then has the editor scroll there

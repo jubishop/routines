@@ -51,7 +51,7 @@ struct RoutineEditorView: View {
       LineField("Name", text: $model.name, reveal: { revealNext(scroll) }) { lines in
         // Once there are steps, someone who changes the name is done, and the field that adds steps
         // can be far down.
-        moveCursor(to: model.steps.isEmpty ? .step : nil)
+        moveCursor(from: .name, to: model.steps.isEmpty ? .step : nil)
         return lines.joined(separator: " ")
       }
       .font(.title3)
@@ -90,7 +90,7 @@ struct RoutineEditorView: View {
       title: title,
       entry: entry,
       model: model,
-      next: { moveCursor(to: $0) },
+      next: { moveCursor(from: .entry(entry), to: $0) },
       reveal: { revealNext(scroll) }
     )
     .focused($focus, equals: .entry(entry))
@@ -112,11 +112,12 @@ struct RoutineEditorView: View {
     .id(entry)
   }
 
-  // Moves the cursor to a field, or ends typing. Without a focus, SwiftUI would end it only after the
-  // letters that are already waiting.
-  private func moveCursor(to entry: RoutineEditorModel.Entry?) {
+  // Moves the cursor from one field to another, or ends typing. Without a focus, SwiftUI would end it
+  // only after the letters that are already waiting. Just after a tap, `focus` can still be the field
+  // before `field`.
+  private func moveCursor(from field: Field, to entry: RoutineEditorModel.Entry?) {
     guard let entry else { return endEditing() }
-    next = focus == .entry(entry) ? nil : entry
+    next = field == .entry(entry) ? nil : entry
     focus = .entry(entry)
   }
 
