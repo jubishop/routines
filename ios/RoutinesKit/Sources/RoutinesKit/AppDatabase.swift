@@ -32,4 +32,16 @@ public struct AppDatabase: Sendable {
     try Self.migrator.migrate(queue)
     writer = queue
   }
+
+  // Tells `onChange` what `fetch` reads: at once, before this returns, and again after each change to
+  // it, until the result goes.
+  @MainActor
+  func observe<Value: Sendable & Equatable>(
+    _ fetch: @escaping @Sendable (Database) throws -> Value,
+    onError: @escaping @MainActor (any Error) -> Void,
+    onChange: @escaping @MainActor (Value) -> Void
+  ) -> AnyDatabaseCancellable {
+    ValueObservation.tracking(fetch).removeDuplicates()
+      .start(in: writer, scheduling: .immediate, onError: onError, onChange: onChange)
+  }
 }

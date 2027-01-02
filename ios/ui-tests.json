@@ -3,6 +3,17 @@
   "folder": "ios/RoutinesUITests",
   "smoke": ["LaunchTests"],
   "covers": {
+    "EditorTests": [
+      "ios/Routines/Components/EntryField.swift",
+      "ios/Routines/Components/LineField.swift",
+      "ios/Routines/Components/StepRowView.swift",
+      "ios/Routines/Keyboard.swift",
+      "ios/Routines/Views/GroupEditorView.swift",
+      "ios/Routines/Views/RoutineEditorView.swift",
+      "ios/Routines/Views/TaskEditorView.swift",
+      "ios/RoutinesKit/Sources/RoutinesKit/RoutineEditorModel.swift",
+      "ios/RoutinesKit/Sources/RoutinesKit/StepRow.swift"
+    ],
     "LaunchTests": [
       "ios/Routines/Components/MessageView.swift",
       "ios/Routines/RoutinesApp.swift",
@@ -13,6 +24,15 @@
       "ios/RoutinesKit/Sources/RoutinesKit/LaunchModel.swift",
       "ios/RoutinesKit/Sources/RoutinesKit/Migrations.swift",
       "ios/RoutinesKit/Sources/RoutinesKit/TestLaunch.swift"
+    ],
+    "ListTests": [
+      "ios/Routines/AppEnvironment.swift",
+      "ios/Routines/Components/RoutineRow.swift",
+      "ios/Routines/Views/RoutinesToolbar.swift",
+      "ios/Routines/Views/RoutinesView.swift",
+      "ios/RoutinesKit/Sources/RoutinesKit/RoutineSummary.swift",
+      "ios/RoutinesKit/Sources/RoutinesKit/RoutinesModel.swift",
+      "ios/RoutinesKit/Sources/RoutinesKit/SampleRoutines.swift"
     ]
   },
   "none": [

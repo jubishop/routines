@@ -55,8 +55,15 @@ final class Shelf {
     database = try AppDatabase(directory: directory.url)
   }
 
-  func routine(_ id: Routine.ID) throws -> Routine? {
-    try database.writer.read { db in try AppDatabase.routine(id, in: db) }
+  // Makes every later change to the database fail.
+  func breakDatabase() throws {
+    try database.writer.write { db in try db.execute(sql: "PRAGMA query_only = 1") }
+  }
+
+  func routine(_ id: Routine.ID) throws -> Routine? { try database.routine(id) }
+
+  var summaries: [RoutineSummary] {
+    get throws { try database.writer.read(AppDatabase.routineSummaries) }
   }
 
   func run(_ id: Run.ID) throws -> Run {

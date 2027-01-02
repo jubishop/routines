@@ -59,6 +59,10 @@ extension AppDatabase {
     )
   }
 
+  func routine(_ id: Routine.ID) throws -> Routine? {
+    try writer.read { db in try Self.routine(id, in: db) }
+  }
+
   // Saves a routine, new or in place of what it was. Its runs stay as they are.
   func save(_ routine: Routine) throws {
     try writer.write { db in try Self.save(routine, in: db) }
